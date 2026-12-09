@@ -1,78 +1,73 @@
-import { useEffect } from "react";
-import { useSelector } from "react-redux";
-import { ReactComponent as RefreshIcon } from "../images/refresh.svg";
-import HomeButton from "../components/HomeButton";
-import Map from "../components/Map";
-import SearchFilter from "../components/SearchFilter";
-import Trip from "../components/Trip";
-import apiCaller from "../util/apiCaller";
-import { AxiosResponse } from "axios";
-import { addTrips, clearTrips } from "../state/features/trip/tripSlice";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useEffect } from 'react';
+import { Navigate, useSearchParams } from 'react-router';
+import RefreshIcon from '../images/refresh.svg?react';
+import { fetchStationboard } from '../api/client';
+import HomeButton from '../components/HomeButton';
+import Map from '../components/Map';
+import SearchFilter from '../components/SearchFilter';
+import Trip from '../components/Trip';
+import { useAsync } from '../hooks/useAsync';
+import { fromSearchParams, toSearchParams } from '../lib/boardQuery';
 
-const Trips = (): React.ReactElement => {
-  const dispatch = useDispatch();
-  const history = useNavigate();
-  const { trips }: any = useSelector((store: any) => store.trip);
-  const { apiQuery }: any = useSelector((store: any) => store.apiquery);
+const AUTO_REFRESH_MS = 60_000;
 
+const Trips = () => {
+  const [searchParams] = useSearchParams();
+  const params = fromSearchParams(searchParams);
+  const key = params ? toSearchParams({ ...params, name: undefined }).toString() : null;
+
+  const board = useAsync((signal) => fetchStationboard(params!, signal), key);
+
+  // Live boards (no fixed time) refresh every minute while the tab is visible
+  const { reload } = board;
   useEffect(() => {
-    window.scroll(0, 0)
+    if (!params || params.time) return;
+    const id = setInterval(() => document.visibilityState === 'visible' && reload(), AUTO_REFRESH_MS);
+    return () => clearInterval(id);
+  }, [key, params?.time, reload]); // params is derived from key
 
-    const fetchTrips = async () => {
-      await apiCaller(apiQuery, (res: AxiosResponse) => {
-        dispatch(clearTrips())
-        dispatch(addTrips(res.data))
-      }, (err: AxiosResponse) => {
-        console.log(err);
-      })
-    }
-    // This checks if apiQuery is not empty before running the apirequest
-    if (Object.getOwnPropertyNames(apiQuery).length !== 0) {
-      fetchTrips()
-    }
-  }, [])
+  useEffect(() => window.scrollTo(0, 0), [key]);
 
-  useEffect(() => {
-    if (trips?.status === 404 || Object.keys(apiQuery).length === 0) {
-      history("/");
-    }
-  }, [trips, apiQuery, history]);
+  if (!params) return <Navigate to="/" replace />;
 
-  let lat = 0;
-  let lon = 0;
-  let stationName = "";
-  if (trips && trips[0]) {
-    lat =
-      trips[0].StopEventResponseContext.location.GeoLocation.latitude;
-    lon =
-      trips[0].StopEventResponseContext.location.GeoLocation.longitude;
-    stationName = trips[0].RequestedStation.StartPoint;
-  }
+  const data = board.data;
+  const stationName = data?.station.name ?? params.name ?? '';
+  const title = `${stationName} | ${params.type === 'departure' ? 'Departures' : 'Arrivals'}`;
 
   return (
     <div className="dark:text-gray-200 font-secondary w-full h-full rounded-2xl">
+      <title>{`${title} – Swiss Station Timetable`}</title>
       <HomeButton />
-      {trips && trips[0] ? (
-        <div className="mx-auto">
-          <Map
-            stationName={
-              trips[0].StopEventResponseContext.IsItDeparture
-                ? `${stationName} | Departures`
-                : `${stationName} | Arrivals`
-            }
-            position={[lat, lon]}
-          />
-          <SearchFilter />
-          {trips.map((item: any) => {
-            return <Trip key={item.Id} data={item} />;
-          })}
+      {data?.station.coordinates ? (
+        <Map stationName={title} position={[data.station.coordinates.latitude, data.station.coordinates.longitude]} />
+      ) : (
+        <div className="h-[30vh] rounded-b-[2em] bg-gray-200 dark:bg-gray-700 flex items-end p-5">
+          <span className="font-display text-4xl md:text-6xl font-bold">{title}</span>
         </div>
-      ) : (<div className="text-center">
-        <RefreshIcon className='w-40 mx-auto mb-4 animate-spin appearance-none bg-green-600 dark:bg-green-700 p-3 rounded-full text-md text-gray-100 font-bold' />
-        <span className="text-xl">Loading...</span>
-      </div>
+      )}
+      <SearchFilter key={key} params={params} loading={board.loading} onRefresh={reload} />
+
+      {board.error ? (
+        <div role="alert" className="mx-auto w-5/6 md:w-4/6 my-8 rounded-xl bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200 p-6 text-center">
+          <p className="font-bold text-lg">Could not load the timetable</p>
+          <p className="mt-1 text-sm">{board.error.message}</p>
+          <button onClick={reload} className="mt-4 rounded-lg bg-red-700 text-white px-4 py-2 font-bold hover:bg-red-600 cursor-pointer">
+            Try again
+          </button>
+        </div>
+      ) : !data ? (
+        <div className="text-center my-12">
+          <RefreshIcon className="w-24 mx-auto mb-4 animate-spin bg-green-600 dark:bg-green-700 p-3 rounded-full text-gray-100" />
+          <span className="text-xl">Loading...</span>
+        </div>
+      ) : data.events.length === 0 ? (
+        <p className="text-center my-12 text-xl">No {params.type === 'departure' ? 'departures' : 'arrivals'} found for this time.</p>
+      ) : (
+        <div className={`pb-10 transition-opacity ${board.loading ? 'opacity-60' : ''}`}>
+          {data.events.map((event) => (
+            <Trip key={event.id} event={event} type={data.type} />
+          ))}
+        </div>
       )}
     </div>
   );
