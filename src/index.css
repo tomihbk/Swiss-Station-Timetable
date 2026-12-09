@@ -1,8 +1,13 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
-@layer base {
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: HKGrotesk-Regular, Roboto, Helvetica, sans-serif;
+  --font-secondary: Inter, Roboto, Helvetica, Arial, sans-serif;
+}
+
   @font-face {
     font-family: HKGrotesk-Regular;
     font-weight: 300;
@@ -33,11 +38,11 @@
     font-weight: 900;
     src: url("./fonts/HKGrotesk-Black.woff") format("woff");
   }
-    @font-face {
+  @font-face {
     font-family: Inter;
     src: url("./fonts/Inter.ttf") format("truetype");
   }
-}
+
 
 body {
   margin: 0;
