@@ -1,126 +1,78 @@
-import { useState } from "react";
-import moment from "moment";
-import { AxiosResponse } from "axios";
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router';
+import type { BoardType } from '../api/types';
+import { RESULT_OPTIONS, toSearchParams, type BoardParams } from '../lib/boardQuery';
+import { swissNow } from '../lib/time';
+import ClockIcon from '../images/clock.svg?react';
+import DirectionIcon from '../images/direction.svg?react';
+import DocumentIcon from '../images/document.svg?react';
+import RefreshIcon from '../images/refresh.svg?react';
 
-import { ReactComponent as ClockIcon } from "../images/clock.svg";
-import { ReactComponent as DirectionIcon } from "../images/direction.svg";
-import { ReactComponent as DocumentIcon } from "../images/document.svg";
-import { ReactComponent as RefreshIcon } from "../images/refresh.svg";
+const fieldClass =
+  'appearance-none bg-white dark:bg-gray-600 px-6 pr-16 rounded-lg text-sm border-2 border-transparent focus:border-blue-500 dark:focus:border-gray-200 outline-none w-full h-14 transition duration-300 cursor-pointer';
+const iconClass = 'absolute right-0 top-0 text-gray-500 dark:text-gray-300 w-5 mt-4 mr-7 pointer-events-none';
 
-import { store } from "../state/store";
-import { useDispatch, useSelector } from "react-redux";
-import { ApiBodyTypeData } from '../state/action-types/index'
-import { addTrips, clearTrips } from "../state/features/trip/tripSlice";
+interface SearchFilterProps {
+  params: BoardParams;
+  loading: boolean;
+  onRefresh: () => void;
+}
 
-import apiCaller from "../util/apiCaller";
-import isItFirefox from "../util/isItFirefox";
-import { updateAPIQuery } from "../state/features/api/apiSlice";
+const SearchFilter = ({ params, loading, onRefresh }: SearchFilterProps) => {
+  const navigate = useNavigate();
+  const [time, setTime] = useState(params.time?.slice(11, 16) ?? swissNow().time);
+  const [type, setType] = useState<BoardType>(params.type);
+  const [limit, setLimit] = useState(params.limit);
 
-const SearchFilter = (): React.ReactElement => {
-    const {apiQuery} =  useSelector((store: any) => store.apiquery);
-    const apiRequestData: ApiBodyTypeData = apiQuery
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const now = swissNow();
+    const day = params.time?.slice(0, 10) ?? now.date;
+    const isNow = day === now.date && time === now.time;
+    const next = toSearchParams({ ...params, type, limit, time: isNow ? undefined : `${day}T${time}` });
+    const current = toSearchParams(params);
+    if (next.toString() === current.toString()) onRefresh();
+    else navigate(`/trips?${next}`, { replace: true });
+  };
 
-    const [numberOfResults, setNumberOfResults] = useState<string>(apiRequestData.NumberOfResult);
-    const [arrivalOrDeparture, setArrivalOrDeparture] = useState<string>(apiRequestData.ArrivalOrDepature);
-    const [selectedTime, setSelectedTime] = useState<string>(moment(apiRequestData.ArrivalOrDepatureTime).format("HH:mm:ss"));
-
-    const dispatch = useDispatch();
-
-    const formClassStyle =
-        "appearance-none bg-white dark:bg-gray-600 px-6 pr-16 rounded-lg text-sm focus:border-solid focus:border-blue-500 dark:focus:border-gray-200 focus:border-2 w-full h-14 transition duration-300 hover:cursor-pointer";
-
-    const refreshResult = async (e: React.FormEvent<HTMLFormElement>) => {
-        e?.preventDefault();
-        dispatch(clearTrips()) // By removing the data, the refresh function works
-        const hour: number = moment(selectedTime, "HH:mm:ss").hour()
-        const minute: number = moment(selectedTime, "HH:mm:ss").minute()
-        const second: number = moment(selectedTime, "HH:mm:ss").second()
-        const dateTime = moment(apiRequestData.ArrivalOrDepatureTime, "YYYY-MM-DDTHH:mm:ss");
-        dateTime.set({ h: hour, m: minute, s: second });
-
-        dispatch(updateAPIQuery({
-            NumberOfResult : numberOfResults,
-            ArrivalOrDepature: arrivalOrDeparture,
-            ArrivalOrDepatureTime: dateTime.format("YYYY-MM-DDTHH:mm:ss")
-        }))
-        const updatedAPIQueryState:ApiBodyTypeData = store.getState().apiquery.apiQuery;
-
-        await apiCaller(updatedAPIQueryState, (res: AxiosResponse) => {
-            dispatch(addTrips(res.data))
-        }, (err: AxiosResponse) => {
-            console.log(err);
-        })
-    }
-    return (
-        <form onSubmit={refreshResult} className="lg:sticky lg:top-0" style={{ zIndex: 500 }}>
-            <div className="pt-2 mx-auto my-6 text-gray-800 dark:text-gray-50 filter drop-shadow-md w-8/12 md:w-9/12 lg:w-10/12 font-secondary">
-                <div className="flex flex-row flex-wrap justify-center gap-3 relative mb-6 mx-auto w-full lg:w-8/12">
-
-                    <div className="relative" style={{ minWidth: "250px" }}>
-                        <input
-                            type="time"
-                            step="any"
-                            defaultValue={selectedTime}
-                            className={formClassStyle}
-                            name="time"
-                            onChange={(e) => setSelectedTime(e.currentTarget.value)}
-                        ></input>
-                        {!isItFirefox() || (
-                            <ClockIcon className="absolute right-0 top-0 stroke-current text-gray-500 dark:text-gray-300 w-5 mt-4 mr-7" />
-                        )}
-                    </div>
-
-                    <div className="relative" style={{ minWidth: "250px" }}>
-                        <select
-                            required
-                            className={formClassStyle}
-                            defaultValue={arrivalOrDeparture}
-                            name="ArrivalOrDepature"
-                            onChange={(e) => setArrivalOrDeparture(e.currentTarget.value)}
-                        >
-                            <option value="" disabled hidden>
-                                Departure or Arrival
-                            </option>
-                            <option value="departure">Departure</option>
-                            <option value="arrival">Arrival</option>
-                        </select>
-                        {!isItFirefox() || (
-                            <DirectionIcon className="absolute right-0 top-0 fill-current text-gray-500 dark:text-gray-300 w-5 mt-4 mr-7" />
-                        )}
-                    </div>
-
-                    <div className="relative" style={{ minWidth: "250px" }}>
-                        <select
-                            required
-                            className={formClassStyle}
-                            defaultValue={numberOfResults}
-                            name="NumberOfResult"
-                            onChange={(e) => setNumberOfResults(e.currentTarget.value)}
-                        >
-                            <option value="" disabled hidden>
-                                Number of results
-                            </option>
-                            <option value="5">5 results</option>
-                            <option value="10">10 results</option>
-                            <option value="20">20 results</option>
-                            <option value="30">30 results</option>
-                            <option value="50">50 results</option>
-                        </select>
-                        {!isItFirefox() || (
-                            <DocumentIcon className="absolute right-0 top-0 stroke-current text-gray-500 dark:text-gray-300 w-5 mt-4 mr-7" />
-                        )}
-                    </div>
-                    <div className="relative flex items-center justify-center">
-                        <button
-                            type="submit"
-                            className="appearance-none bg-green-600 dark:bg-green-700 p-3 rounded-full text-md text-gray-100 font-bold hover:bg-green-500 dark:hover:bg-green-500 hover:cursor-pointer transition duration-300"
-                            value="Refresh"
-                        > <RefreshIcon className="w-7" /></button>
-                    </div>
-                </div>
-            </div>
-        </form>
-    );
+  return (
+    <form onSubmit={submit} className="lg:sticky lg:top-0 z-[500]">
+      <div className="pt-2 mx-auto my-6 text-gray-800 dark:text-gray-50 drop-shadow-md w-10/12 font-secondary">
+        <div className="flex flex-row flex-wrap justify-center gap-3 relative mb-6 mx-auto w-full lg:w-8/12">
+          <div className="relative min-w-[250px]">
+            <input type="time" aria-label="time" value={time} className={fieldClass} onChange={(e) => setTime(e.currentTarget.value)} />
+            <ClockIcon className={`${iconClass} stroke-current`} />
+          </div>
+          <div className="relative min-w-[250px]">
+            <select aria-label="direction" className={fieldClass} value={type} onChange={(e) => setType(e.currentTarget.value as BoardType)}>
+              <option value="departure">Departure</option>
+              <option value="arrival">Arrival</option>
+            </select>
+            <DirectionIcon className={`${iconClass} fill-current`} />
+          </div>
+          <div className="relative min-w-[250px]">
+            <select aria-label="result quantity" className={fieldClass} value={limit} onChange={(e) => setLimit(Number(e.currentTarget.value))}>
+              {RESULT_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {n} results
+                </option>
+              ))}
+            </select>
+            <DocumentIcon className={`${iconClass} stroke-current`} />
+          </div>
+          <div className="relative flex items-center justify-center">
+            <button
+              type="submit"
+              aria-label="Refresh"
+              className="bg-green-600 dark:bg-green-700 p-3 rounded-full text-gray-100 hover:bg-green-500 cursor-pointer transition duration-300"
+            >
+              <RefreshIcon className={`w-7 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  );
 };
 
 export default SearchFilter;

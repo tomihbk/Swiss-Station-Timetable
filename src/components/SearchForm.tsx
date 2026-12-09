@@ -1,304 +1,166 @@
-import { useEffect, useState } from "react";
-import moment from "moment";
-import { AxiosResponse } from "axios";
-import { ReactComponent as SearchIcon } from "../images/search.svg";
-import { ReactComponent as CalendarIcon } from "../images/calendar.svg";
-import { ReactComponent as ClockIcon } from "../images/clock.svg";
-import { ReactComponent as DirectionIcon } from "../images/direction.svg";
-import { ReactComponent as DocumentIcon } from "../images/document.svg";
-import { ReactComponent as ScrollDownIcon } from "../images/scrolldown.svg";
-import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { ApiBodyTypeData } from '../state/action-types/index'
-import apiCaller from "../util/apiCaller";
-import { addTrips } from "../state/features/trip/tripSlice";
-import { addAPIQuery } from "../state/features/api/apiSlice";
+import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useNavigate } from 'react-router';
+import type { BoardType, Station } from '../api/types';
+import { useStationSearch } from '../hooks/useStationSearch';
+import { RESULT_OPTIONS, toSearchParams } from '../lib/boardQuery';
+import { swissNow } from '../lib/time';
+import SearchIcon from '../images/search.svg?react';
+import CalendarIcon from '../images/calendar.svg?react';
+import ClockIcon from '../images/clock.svg?react';
+import DirectionIcon from '../images/direction.svg?react';
+import DocumentIcon from '../images/document.svg?react';
 
-export const getAllStations = async () => {
-  try {
-    return await fetch(process.env.REACT_APP_STATIONS_LIST_URL, {
-      method: 'GET',
-      headers: { Accept: 'application/json' }
-    })
-      .then(res => Promise.all([res.json()]))
-      .then(([jsonData]) => jsonData)
-  } catch (err) {
-    return
-    //console.error(err)
-  }
-}
+const fieldClass =
+  'appearance-none bg-white dark:bg-gray-600 px-6 pr-16 rounded-lg text-sm border-2 border-transparent focus:border-blue-500 dark:focus:border-gray-200 outline-none w-full h-20 transition duration-300 cursor-pointer';
+const iconClass = 'absolute right-0 top-0 text-gray-500 dark:text-gray-300 w-5 mt-7 mr-7 pointer-events-none';
 
-const SearchForm = (): React.ReactElement => {
+const SearchForm = () => {
+  const navigate = useNavigate();
+  const listId = useId();
+  const initial = swissNow();
 
-  interface FilteredDataType {
-    id: number;
-    name: string;
-  }
+  const [text, setText] = useState('');
+  const [station, setStation] = useState<Station>();
+  const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState(0);
+  const [date, setDate] = useState(initial.date);
+  const [time, setTime] = useState(initial.time);
+  const [type, setType] = useState<BoardType | ''>('');
+  const [limit, setLimit] = useState('');
 
-  interface StationListDataType extends FilteredDataType {
-    longname?: string;
-  }
+  const search = useStationSearch(station ? '' : text);
+  const results = open ? (search.data ?? []) : [];
 
-  const [stationsList, setStationsList] = useState<StationListDataType[]>();
-
-  useEffect(() => {
-    search();
-    const fetchStations = async () => {
-      setStationsList(await getAllStations())
-    }
-    fetchStations()
-  }, []);
-
-  const history = useNavigate();
-  const now = moment().format("HH:mm:ss");
-
-  const [filteredStationData, setFilteredStationData] = useState<FilteredDataType[]>();
-  const [apiBodyData, setApiBodyData] = useState<ApiBodyTypeData>();
-  const [numberOfResults, setNumberOfResults] = useState<string>();
-  const [searchedStation, setSearchedStation] = useState<string>();
-  const [arrivalOrDeparture, setArrivalOrDeparture] = useState<string>();
-  const [arrivalOrDepartureTime, setArrivalOrDepartureTime] = useState<string>();
-  const [stopPlaceReference, setStopPlaceReference] = useState<string>();
-  const [currentTimeStamp, setCurrentTimeStamp] = useState<string>();
-  const [selectedTime, setSelectedTime] = useState<string>(now);
-  const [selectedDate, setSelectedDate] = useState<string>(moment().format("yyyy-MM-DD"));
-
-  const dispatch = useDispatch();
-
-  const formClassStyle =
-    "appearance-none bg-white dark:bg-gray-600 px-6 pr-16 rounded-lg text-sm focus:border-solid focus:border-blue-500 dark:focus:border-gray-200 focus:border-2 w-full h-20 transition duration-300 hover:cursor-pointer";
-
-  const lowerCaseAndNoDiacritic = (word: (string | undefined)): string => {
-    return word !== undefined ? word
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[^\w\s]/gi, "") //this removes special characters
-      .replace(/[\u0300-\u036f]/g, "") : ""; //this removes diacritics
+  const pick = (s: Station) => {
+    setStation(s);
+    setText(s.name);
+    setOpen(false);
   };
-  const filterHandler = (data: React.FormEvent<HTMLInputElement>) => {
-    const searchedLocation = data.currentTarget.value;
-    setSearchedStation(searchedLocation);
-    // Starts the search process after two letters have been entered
-    if (searchedLocation.length > 2) {
-      // This makes sure that the results start with the first input letter
-      // For ex. Bern -> all results must start by the letter B, we don't need results that contain the letter B in the middle
-      const filterStationFirstLetter = stationsList && Object.values(stationsList).filter((station) =>
-        lowerCaseAndNoDiacritic(station.name).startsWith(
-          lowerCaseAndNoDiacritic(searchedLocation[0])
-        ) || lowerCaseAndNoDiacritic(station.longname).startsWith(
-          lowerCaseAndNoDiacritic(searchedLocation[0])
-        )
-      );
 
-      // Filtered results from the function above
-      const filteredStations = filterStationFirstLetter && filterStationFirstLetter.filter((station) =>
-        lowerCaseAndNoDiacritic(station.name).includes(
-          lowerCaseAndNoDiacritic(data.currentTarget.value)
-        ) ||
-        lowerCaseAndNoDiacritic(station.longname).includes(
-          lowerCaseAndNoDiacritic(data.currentTarget.value)
-        )
-      );
-      // If I want to filter the search result by station id
-      // filteredStations.sort((a, b)=>{ 
-      //   return a.id - b.id
-      // })
-      setFilteredStationData(filteredStations);
-    } else {
-      setFilteredStationData([]);
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (!results.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setHighlight((h) => (h + 1) % results.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setHighlight((h) => (h - 1 + results.length) % results.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      pick(results[highlight]);
+    } else if (e.key === 'Escape') {
+      setOpen(false);
     }
   };
 
-  const randomStationName = (): string => {
-    // Generate random index based on number of keys
-    const randIndex = Math.floor(
-      Math.random() * stationsList?.length
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const chosen = station ?? search.data?.[0];
+    if (!chosen || !type || !limit) return;
+    const now = swissNow();
+    const isNow = date === now.date && time === now.time;
+    navigate(
+      `/trips?${toSearchParams({ stop: chosen.id, name: chosen.name, type, limit: Number(limit), time: isNow ? undefined : `${date}T${time}` })}`,
     );
-    // Select a key from the array of keys using the random index
-    return stationsList ? stationsList[randIndex]?.name : "";
-  };
-
-  const selectStation = (data: FilteredDataType) => {
-    setSearchedStation(data.name);
-    setStopPlaceReference(data.id.toString());
-    setFilteredStationData([]);
-  };
-
-  useEffect(() => {
-    try {
-      if (apiBodyData) {
-        apiCaller(apiBodyData, (res: AxiosResponse) => {
-          dispatch(addTrips(res.data))
-          dispatch(addAPIQuery(apiBodyData))
-          history("/trips");
-        }, (err: AxiosResponse) => {
-          console.log(err);
-        })
-      }
-    } catch (err) {
-      console.log(err)
-    }
-  }, [apiBodyData]);
-
-  useEffect(() => {
-    setArrivalOrDepartureTime(moment(`${selectedDate} ${selectedTime}`).format("YYYY-MM-DDTHH:mm:ss"));
-  }, [selectedDate, selectedTime])
-
-  const search = async (
-    e: React.FormEvent<HTMLFormElement> | undefined = undefined
-  ) => {
-    e?.preventDefault();
-
-    setArrivalOrDeparture(arrivalOrDeparture || undefined);
-    setNumberOfResults(numberOfResults || undefined);
-    setCurrentTimeStamp(moment.utc().format());
-
-    if (
-      numberOfResults &&
-      arrivalOrDeparture &&
-      arrivalOrDepartureTime &&
-      stopPlaceReference
-    ) {
-      setApiBodyData({
-        RequestorReference: "Swiss Station Timetable",
-        RequestCurrentTimeStamp: currentTimeStamp,
-        StopPlaceReference: stopPlaceReference,
-        NumberOfResult: numberOfResults,
-        ArrivalOrDepature: arrivalOrDeparture,
-        ArrivalOrDepatureTime: arrivalOrDepartureTime,
-        EnableRealTimeData: "true",
-        IncludePreviousCalls: "true",
-        IncludeOnwardCalls: "true",
-      });
-
-    }
   };
 
   return (
-    <form onSubmit={search}>
-      <div className="flex flex-col flex-wrap pt-2 mx-auto my-12 text-gray-800 dark:text-gray-50 filter drop-shadow-md w-8/12 md:w-9/12 lg:w-10/12 min-w-min-suggested-station-card font-secondary">
+    <form onSubmit={submit}>
+      <div className="flex flex-col pt-2 mx-auto my-12 text-gray-800 dark:text-gray-50 drop-shadow-md w-10/12 md:w-9/12 lg:w-10/12 font-secondary">
         <div className="relative mb-6 mx-auto w-full lg:w-6/12">
           <input
-            className="bg-white dark:bg-gray-600 px-6 pr-16 rounded-lg text-md border-solid focus:border-blue-500 focus:border-2 dark:focus:border-gray-200 w-full h-20 transition duration-300"
+            className="bg-white dark:bg-gray-600 px-6 pr-16 rounded-lg text-base border-2 border-transparent focus:border-blue-500 dark:focus:border-gray-200 outline-none w-full h-20 transition duration-300"
             type="search"
-            name="search"
             aria-label="station name"
+            role="combobox"
+            aria-expanded={results.length > 0}
+            aria-controls={listId}
+            aria-activedescendant={results.length ? `${listId}-${highlight}` : undefined}
             required
-            value={searchedStation || ""}
-            placeholder={`Search for a station for ex. : ${randomStationName()}`}
-            onChange={filterHandler}
+            value={text}
+            placeholder="Search for a station, e.g. Lausanne"
+            onChange={(e) => {
+              setText(e.currentTarget.value);
+              setStation(undefined);
+              setOpen(true);
+              setHighlight(0);
+            }}
+            onKeyDown={onKeyDown}
+            onBlur={() => setTimeout(() => setOpen(false), 150)}
             autoComplete="off"
-          ></input>
-          <div className="absolute right-0 top-0 mt-5 mr-5  rounded-full p-2 transition duration-100">
-            <SearchIcon className="fill-currenttext-gray-500 dark:text-gray-300 w-5" />
-          </div>
-        </div>
-        <div className="relative mx-auto w-full lg:w-9/12">
-          {filteredStationData && filteredStationData?.length > 10 &&
-            (<>
-              <p className="flex flex-row flex-wrap justify-center gap-4 text-sm text-gray-400 mb-3 -mt-3">
-                <ScrollDownIcon className="animate-bounce w-4" />
-                Scroll down for more result
-                <ScrollDownIcon className="animate-bounce w-4" />
-              </p>
-              <div
-                aria-label="search results"
-                className={`absolute top-0 z-20 grid grid-cols-1 w-full md:grid-cols-2 bg-white dark:bg-gray-600 rounded-xl justify-center text-center mb-6 overflow-auto transition duration-300 ease-in-out hide-scrollbar mx-auto justify-items-center items-center ${filteredStationData && filteredStationData?.length === 1
-                  ? "relative lg:grid-cols-1 lg:w-8/12"
-                  : filteredStationData?.length === 2
-                    ? "relative lg:grid-cols-2 lg:w-8/12"
-                    : filteredStationData?.length === 3
-                      ? "relative lg:grid-cols-3 lg:w-8/12"
-                      : filteredStationData?.length === 4
-                        ? "relative lg:grid-cols-4"
-                        : "lg:grid-cols-4"
-                  } ${filteredStationData && filteredStationData?.length > 10 && "h-96 mt-4"}`}
-              >
-                {filteredStationData?.length !== 0 &&
-                  filteredStationData?.map((station: FilteredDataType, key) => {
-                    return (
-                      <div
-                        id={`${station.id}`}
-                        key={key}
-                        className="hover:cursor-pointer hover:bg-blue-100 hover:text-blue-700 dark:text-gray-50 dark:hover:bg-gray-500 transition duration-150 p-4 rounded-lg mx-auto w-full"
-                        onClick={() => selectStation(station)}
-                      >
-                        {station.name}
-                      </div>
-                    );
-                  })}
-              </div></>)}
-        </div>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-4 w-full mx-auto lg:w-6/12">
-          <div className="relative flex-grow">
-            <input
-              type="date"
-              aria-label="date"
-              defaultValue={moment().format("yyyy-MM-DD")}
-              className={formClassStyle}
-              onChange={(e) => setSelectedDate(e.currentTarget.value)}
-            ></input>
-            {<CalendarIcon className="absolute right-0 top-0 stroke-current text-gray-500 dark:text-gray-300 w-5 mt-7 mr-7" />}
-          </div>
+          />
+          <SearchIcon className={`absolute right-0 top-0 mt-7 mr-7 w-5 text-gray-500 dark:text-gray-300 ${search.loading ? 'animate-pulse' : ''}`} />
 
-          <div className="relative">
-            <input
-              step="any"
-              type="time"
-              defaultValue={now}
-              className={formClassStyle}
-              aria-label="time"
-              onChange={(e) => setSelectedTime(e.currentTarget.value)}
-            ></input>
-            {<ClockIcon className="absolute right-0 top-0 stroke-current text-gray-500 dark:text-gray-300 w-5 mt-7 mr-7" />}
-          </div>
-
-          <div className="relative">
-            <select
-              required
-              className={formClassStyle}
-              defaultValue=""
-              aria-label="direction"
-              name="ArrivalOrDepature"
-              value={apiBodyData?.ArrivalOrDepature}
-              onChange={(e) => setArrivalOrDeparture(e.currentTarget.value)}
+          {results.length > 0 && (
+            <ul
+              id={listId}
+              role="listbox"
+              aria-label="search results"
+              className="absolute top-full mt-2 z-30 w-full max-h-96 overflow-auto hide-scrollbar bg-white dark:bg-gray-600 rounded-xl p-2"
             >
+              {results.map((s, i) => (
+                <li
+                  id={`${listId}-${i}`}
+                  key={s.id}
+                  role="option"
+                  aria-selected={i === highlight}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => pick(s)}
+                  onMouseEnter={() => setHighlight(i)}
+                  className={`cursor-pointer p-4 rounded-lg transition duration-150 ${
+                    i === highlight ? 'bg-blue-100 text-blue-700 dark:bg-gray-500 dark:text-gray-50' : ''
+                  }`}
+                >
+                  {s.name}
+                </li>
+              ))}
+            </ul>
+          )}
+          {open && !search.loading && text.trim().length >= 2 && search.data?.length === 0 && (
+            <p className="absolute top-full mt-2 w-full rounded-xl bg-white dark:bg-gray-600 p-4 text-center text-sm">No station found</p>
+          )}
+          {search.error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">Station search is unavailable: {search.error.message}</p>}
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-4 w-full mx-auto lg:w-6/12">
+          <div className="relative">
+            <input type="date" aria-label="date" value={date} required className={fieldClass} onChange={(e) => setDate(e.currentTarget.value)} />
+            <CalendarIcon className={`${iconClass} stroke-current`} />
+          </div>
+          <div className="relative">
+            <input type="time" aria-label="time" value={time} required className={fieldClass} onChange={(e) => setTime(e.currentTarget.value)} />
+            <ClockIcon className={`${iconClass} stroke-current`} />
+          </div>
+          <div className="relative">
+            <select required aria-label="direction" className={fieldClass} value={type} onChange={(e) => setType(e.currentTarget.value as BoardType)}>
               <option value="" disabled hidden>
                 Departure or Arrival
               </option>
               <option value="departure">Departure</option>
               <option value="arrival">Arrival</option>
             </select>
-            {<DirectionIcon className="absolute right-0 top-0 fill-current text-gray-500 dark:text-gray-300 w-5 mt-7 mr-7" />}
+            <DirectionIcon className={`${iconClass} fill-current`} />
           </div>
-
           <div className="relative">
-            <select
-              required
-              className={formClassStyle}
-              defaultValue=""
-              aria-label="result quantity"
-              name="NumberOfResult"
-              value={apiBodyData?.NumberOfResult}
-              onChange={(e) => setNumberOfResults(e.currentTarget.value)}
-            >
+            <select required aria-label="result quantity" className={fieldClass} value={limit} onChange={(e) => setLimit(e.currentTarget.value)}>
               <option value="" disabled hidden>
                 Number of results
               </option>
-              <option value="5">5 results</option>
-              <option value="10">10 results</option>
-              <option value="20">20 results</option>
-              <option value="30">30 results</option>
-              <option value="50">50 results</option>
+              {RESULT_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {n} results
+                </option>
+              ))}
             </select>
-            {<DocumentIcon className="absolute right-0 top-0 stroke-current text-gray-500 dark:text-gray-300 w-5 mt-7 mr-7" />}
+            <DocumentIcon className={`${iconClass} stroke-current`} />
           </div>
           <div className="relative md:col-span-2 mt-2">
-            <input
+            <button
               type="submit"
-              className="appearance-none bg-green-600 dark:bg-green-700 px-6 rounded-lg text-md text-gray-100 font-bold hover:border-2 dark:hover:border-gray-200 dark:hover:border-2 hover:bg-green-500 hover:cursor-pointer w-full h-12 transition duration-300"
-              value="Search"
-            />
+              className="bg-green-600 dark:bg-green-700 px-6 rounded-lg text-gray-100 font-bold hover:bg-green-500 cursor-pointer w-full h-12 transition duration-300"
+            >
+              Search
+            </button>
           </div>
         </div>
       </div>
