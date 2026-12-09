@@ -1,36 +1,25 @@
-import { ReactElement } from "react";
-import { ReactComponent as BusSVG } from "../images/bus.svg";
-import { ReactComponent as ShipSVG } from "../images/ship.svg";
-import { ReactComponent as TelecabinSVG } from "../images/telecabin.svg";
-import { ReactComponent as MetroSVG } from "../images/subway-alt.svg";
-import { ReactComponent as TrainSVG } from "../images/train.svg";
+import type { ComponentType, SVGProps } from 'react';
+import BusIcon from '../images/bus.svg?react';
+import ShipIcon from '../images/ship.svg?react';
+import TelecabinIcon from '../images/telecabin.svg?react';
+import MetroIcon from '../images/subway-alt.svg?react';
+import TrainIcon from '../images/train.svg?react';
 
-interface TransportIconType {
-    type : string,
-    className:string
-}
+const ICONS: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
+  rail: TrainIcon,
+  bus: BusIcon,
+  coach: BusIcon,
+  trolleyBus: BusIcon,
+  telecabin: TelecabinIcon,
+  funicular: TelecabinIcon,
+  tram: MetroIcon,
+  metro: MetroIcon,
+  water: ShipIcon,
+};
 
-const TransportIcon = ({ type,className }: TransportIconType) : ReactElement => {
-    let iconType = <></>
-    switch (type) {
-        case "rail":
-            iconType = <div><TrainSVG className={className}/></div>
-            break;
-        case "bus":
-            iconType = <BusSVG className={className}/>
-            break;
-        case "telecabin":
-            iconType = <TelecabinSVG className={className}/>
-            break;
-        case "tram":
-        case "metro":
-            iconType = <MetroSVG className={className}/>
-            break;
-        case "water":
-            iconType = <ShipSVG className={className}/>
-            break;
-    }
-    return iconType
-}
+const TransportIcon = ({ mode, className }: { mode: string; className?: string }) => {
+  const Icon = ICONS[mode] ?? TrainIcon;
+  return <Icon className={className} role="img" aria-label={mode} />;
+};
 
 export default TransportIcon;
