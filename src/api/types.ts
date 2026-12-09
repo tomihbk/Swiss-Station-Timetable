@@ -1,5 +1,5 @@
-// Shared contract with the NestJS API (GET /v1/stations/search, GET /v1/stationboard).
-// All timestamps are ISO-8601 strings in UTC.
+// Mirror of the API contract (cff-departure-arrival-dashboard-api/src/stationboard/stationboard.types.ts).
+// Keep in sync. All timestamps are ISO-8601 UTC strings.
 
 export type BoardType = 'departure' | 'arrival';
 
@@ -26,36 +26,58 @@ export interface CallInfo {
   time: EventTime;
 }
 
+/** SIRI occupancy levels, e.g. manySeatsAvailable | fewSeatsAvailable | standingRoomOnly | full */
+export interface Occupancy {
+  firstClass?: string;
+  secondClass?: string;
+}
+
 export interface StopEvent {
   id: string;
   cancelled: boolean;
+  /** Service runs on a changed route (e.g. diversion) */
+  deviation: boolean;
   operatingDay?: string;
+  journeyRef?: string;
   line: {
-    /** e.g. "IC 1", "S3", "Bus 7" */
     name: string;
-    /** OJP PtMode: rail | bus | tram | metro | water | telecabin | funicular ... */
     mode: string;
     subMode?: string;
-    /** e.g. "InterCity" */
     category?: string;
-    /** e.g. "IC" */
     categoryShort?: string;
+    trainNumber?: string;
   };
-  /** The requested stop: departure time for departure boards, arrival time for arrival boards */
   stop: CallInfo & {
     delayMinutes: number;
     platform: { planned?: string; estimated?: string; changed: boolean };
+    occupancy?: Occupancy;
   };
-  /** First stop of the journey (departure time) */
   origin?: CallInfo;
-  /** Last stop of the journey (arrival time) */
   destination?: CallInfo;
+  /** Service attributes, e.g. "Low-floor access", "2nd class only" */
+  notices: string[];
+  /** Ids into Stationboard.situations */
+  situationIds: string[];
+}
+
+export interface Situation {
+  id: string;
+  severity?: string;
+  cause?: string;
+  planned?: boolean;
+  summary?: string;
+  reason?: string;
+  description?: string[];
+  consequence?: string[];
+  recommendation?: string[];
+  duration?: string;
 }
 
 export interface Stationboard {
   station: Station;
   type: BoardType;
   events: StopEvent[];
+  situations: Situation[];
 }
 
 export interface StationboardQuery {
