@@ -30,5 +30,6 @@ async function get<T>(path: string, params: Record<string, string | number | und
 
 export const searchStations = (q: string, signal?: AbortSignal) => get<Station[]>('/stations/search', { q, limit: 12 }, signal);
 
-export const fetchStationboard = (query: StationboardQuery, signal?: AbortSignal) =>
-  get<Stationboard>('/stationboard', { ...query }, signal);
+/** Only contract fields are sent: the API rejects unknown query parameters. */
+export const fetchStationboard = ({ stop, type, limit, time }: StationboardQuery, signal?: AbortSignal) =>
+  get<Stationboard>('/stationboard', { stop, type, limit, time }, signal);
