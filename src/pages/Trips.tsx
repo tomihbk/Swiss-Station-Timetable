@@ -9,18 +9,18 @@ import apiCaller from "../util/apiCaller";
 import { AxiosResponse } from "axios";
 import { addTrips, clearTrips } from "../state/features/trip/tripSlice";
 import { useDispatch } from "react-redux";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const Trips = (): React.ReactElement => {
   const dispatch = useDispatch();
-  const history = useHistory();
-  const {trips}: any = useSelector((store: any) => store.trip);
-  const {apiQuery}: any = useSelector((store: any) => store.apiquery);
+  const history = useNavigate();
+  const { trips }: any = useSelector((store: any) => store.trip);
+  const { apiQuery }: any = useSelector((store: any) => store.apiquery);
 
   useEffect(() => {
-    window.scroll(0,0)
-    
-    const fetchTrips = async ()=>{
+    window.scroll(0, 0)
+
+    const fetchTrips = async () => {
       await apiCaller(apiQuery, (res: AxiosResponse) => {
         dispatch(clearTrips())
         dispatch(addTrips(res.data))
@@ -29,14 +29,16 @@ const Trips = (): React.ReactElement => {
       })
     }
     // This checks if apiQuery is not empty before running the apirequest
-    if(Object.getOwnPropertyNames(apiQuery).length != 0){
+    if (Object.getOwnPropertyNames(apiQuery).length !== 0) {
       fetchTrips()
     }
   }, [])
 
-  const goToHome = () =>{
-    history.push("/");
-  }
+  useEffect(() => {
+    if (trips?.status === 404 || Object.keys(apiQuery).length === 0) {
+      history("/");
+    }
+  }, [trips, apiQuery, history]);
 
   let lat = 0;
   let lon = 0;
@@ -51,7 +53,7 @@ const Trips = (): React.ReactElement => {
 
   return (
     <div className="dark:text-gray-200 font-secondary w-full h-full rounded-2xl">
-      <HomeButton/>
+      <HomeButton />
       {trips && trips[0] ? (
         <div className="mx-auto">
           <Map
@@ -67,11 +69,10 @@ const Trips = (): React.ReactElement => {
             return <Trip key={item.Id} data={item} />;
           })}
         </div>
-      ) : (trips?.status === 404 || Object.getOwnPropertyNames(apiQuery).length === 0 ? goToHome() :
-        <div className="text-center">
-          <RefreshIcon className='w-40 mx-auto mb-4 animate-spin appearance-none bg-green-600 dark:bg-green-700 p-3 rounded-full text-md text-gray-100 font-bold' />
-          <span className="text-xl">Loading...</span>
-        </div>
+      ) : (<div className="text-center">
+        <RefreshIcon className='w-40 mx-auto mb-4 animate-spin appearance-none bg-green-600 dark:bg-green-700 p-3 rounded-full text-md text-gray-100 font-bold' />
+        <span className="text-xl">Loading...</span>
+      </div>
       )}
     </div>
   );

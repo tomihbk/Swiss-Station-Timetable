@@ -7,7 +7,7 @@ import { ReactComponent as ClockIcon } from "../images/clock.svg";
 import { ReactComponent as DirectionIcon } from "../images/direction.svg";
 import { ReactComponent as DocumentIcon } from "../images/document.svg";
 import { ReactComponent as ScrollDownIcon } from "../images/scrolldown.svg";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { ApiBodyTypeData } from '../state/action-types/index'
 import apiCaller from "../util/apiCaller";
@@ -49,7 +49,7 @@ const SearchForm = (): React.ReactElement => {
     fetchStations()
   }, []);
 
-  const history = useHistory();
+  const history = useNavigate();
   const now = moment().format("HH:mm:ss");
 
   const [filteredStationData, setFilteredStationData] = useState<FilteredDataType[]>();
@@ -69,7 +69,7 @@ const SearchForm = (): React.ReactElement => {
     "appearance-none bg-white dark:bg-gray-600 px-6 pr-16 rounded-lg text-sm focus:border-solid focus:border-blue-500 dark:focus:border-gray-200 focus:border-2 w-full h-20 transition duration-300 hover:cursor-pointer";
 
   const lowerCaseAndNoDiacritic = (word: (string | undefined)): string => {
-    return word != undefined ? word
+    return word !== undefined ? word
       .toLowerCase()
       .normalize("NFD")
       .replace(/[^\w\s]/gi, "") //this removes special characters
@@ -130,7 +130,7 @@ const SearchForm = (): React.ReactElement => {
         apiCaller(apiBodyData, (res: AxiosResponse) => {
           dispatch(addTrips(res.data))
           dispatch(addAPIQuery(apiBodyData))
-          history.push("/trips");
+          history("/trips");
         }, (err: AxiosResponse) => {
           console.log(err);
         })
@@ -214,7 +214,7 @@ const SearchForm = (): React.ReactElement => {
                         : "lg:grid-cols-4"
                   } ${filteredStationData && filteredStationData?.length > 10 && "h-96 mt-4"}`}
               >
-                {filteredStationData?.length != 0 &&
+                {filteredStationData?.length !== 0 &&
                   filteredStationData?.map((station: FilteredDataType, key) => {
                     return (
                       <div

@@ -61,8 +61,8 @@ const Trip = ({ data }: any): React.ReactElement => {
             <div className="platform min-w-1/2">
               {/* Some trips include two arrival dynamic platforms, for ex. platform 44/45, so in order to identify those types, I just look if the data includes a "/". If that's the case, I don't have to tell the user that a platform change has occurred */}
               {data.RequestedStation.EstimatedPlatform || data.RequestedStation.PlannedPlatform ? "Platform" :
-               data.RequestedStation.TransportMethod.PtMode === "rail" ? "Platform" :  "Duration"} : <span className={`font-semibold ${data.RequestedStation.EstimatedPlatform != undefined && !data.RequestedStation.PlannedPlatform.includes("/") && 'text-red-500'}`}>
-                {data.RequestedStation.EstimatedPlatform != undefined && !data.RequestedStation.PlannedPlatform.includes("/") ?
+               data.RequestedStation.TransportMethod.PtMode === "rail" ? "Platform" :  "Duration"} : <span className={`font-semibold ${data.RequestedStation.EstimatedPlatform !== undefined && !data.RequestedStation.PlannedPlatform.includes("/") && 'text-red-500'}`}>
+                {data.RequestedStation.EstimatedPlatform !== undefined && !data.RequestedStation.PlannedPlatform.includes("/") ?
                   data.RequestedStation.EstimatedPlatform + ' | Platform change' :
                   !data.RequestedStation.EstimatedPlatform && !data.RequestedStation.PlannedPlatform && data.RequestedStation.TransportMethod.PtMode === "rail" ?
                    "NA" : data.RequestedStation.EstimatedPlatform || data.RequestedStation.PlannedPlatform || totalTripDuration()}
@@ -88,7 +88,7 @@ const Trip = ({ data }: any): React.ReactElement => {
         </div>}
       </div>
       <div
-        className={`trainpath hidden ${data.Origin.IsAvailable && data.RequestedStation.StartPointRef != data.Destination.EndPointRef ? "grid-cols-3" : "grid-cols-2"
+        className={`trainpath hidden ${data.Origin.IsAvailable && data.RequestedStation.StartPointRef !== data.Destination.EndPointRef ? "grid-cols-3" : "grid-cols-2"
           } border-t-2 border-gray-200 dark:border-gray-600 py-2 md:grid`}
       >
         {data.Origin.IsAvailable && (
@@ -110,7 +110,7 @@ const Trip = ({ data }: any): React.ReactElement => {
             ).format("HH:mm")}
           </div>
         </div>
-        {data.RequestedStation.StartPointRef != data.Destination.EndPointRef &&
+        {data.RequestedStation.StartPointRef !== data.Destination.EndPointRef &&
           <div className="destination mx-auto flex flex-col justify-center items-center">
             {data.Destination.EndPointName}
             <div className="time">
