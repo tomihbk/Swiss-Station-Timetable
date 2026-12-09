@@ -1,17 +1,14 @@
-import { ReactComponent as Home } from '../images/home.svg'
-import { useNavigate } from 'react-router'
+import { Link } from 'react-router';
+import HomeIcon from '../images/home.svg?react';
 
-const HomeButton = (): React.ReactElement => {
-    const history = useNavigate();
+const HomeButton = () => (
+  <Link
+    to="/"
+    aria-label="Home"
+    className="fixed z-[999] rounded-full bg-blue-900 dark:bg-blue-200 p-1 w-8 md:p-2 md:w-10 lg:w-12 m-3 inline-block left-0 top-0"
+  >
+    <HomeIcon className="stroke-current text-blue-200 w-auto dark:text-blue-700" />
+  </Link>
+);
 
-    const goHomePage = () => {
-        history("/")
-    }
-    return (
-        <div onClick={goHomePage} className="fixed rounded-full bg-blue-900 dark:bg-blue-200 p-1 w-8 md:p-2 md:w-10 lg:w-12 m-3 inline-block hover:cursor-pointer left-0 top-0" style={{ zIndex: 999 }}>
-            <Home className="stroke-current text-blue-200 w-auto dark:text-blue-700" />
-        </div>
-    )
-}
-
-export default HomeButton
+export default HomeButton;
