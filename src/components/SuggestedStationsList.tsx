@@ -1,6 +1,6 @@
 import moment from "moment";
 import { useDispatch } from "react-redux";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { ApiBodyTypeData } from "../state/action-types";
 import SuggestedStation from "./SuggestedStation";
 import { addAPIQuery } from "../state/features/api/apiSlice";
@@ -37,7 +37,7 @@ const stationsList = [
 ];
 
 const SuggestedStationsList = (): React.ReactElement => {
-  const history = useHistory();
+  const history = useNavigate();
   const dispatch = useDispatch();
 
   const apiBodyData: ApiBodyTypeData = {
@@ -56,7 +56,7 @@ const SuggestedStationsList = (): React.ReactElement => {
     apiBodyData.StopPlaceReference = id
     dispatch(clearTrips())
     dispatch(addAPIQuery(apiBodyData))
-    history.push("/trips");
+    history("/trips");
   }
 
   return <div className="relative flex flex-wrap justify-center opacity-100 z-10 dark:opacity-90">

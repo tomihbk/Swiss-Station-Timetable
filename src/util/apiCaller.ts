@@ -11,12 +11,12 @@ const apiCaller = async (data: ApiBodyTypeData, callback: (res: AxiosResponse) =
         data: data,
     })
         .then(res => {
-            if (callback != null) {
+            if (callback !== null) {
                 callback(res);
             }
         })
         .catch(err => {
-            if (errorcallback != null) {
+            if (errorcallback !== null) {
                 errorcallback(err);
             }
         })
