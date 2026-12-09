@@ -33,7 +33,8 @@ const Trips = () => {
 
   const data = board.data;
   const stationName = data?.station.name ?? params.name ?? '';
-  const title = `${stationName} | ${params.type === 'departure' ? 'Departures' : 'Arrivals'}`;
+  const kind = params.type === 'departure' ? 'Departures' : 'Arrivals';
+  const title = stationName ? `${stationName} | ${kind}` : kind;
 
   return (
     <div className="dark:text-gray-200 font-secondary w-full h-full rounded-2xl">
