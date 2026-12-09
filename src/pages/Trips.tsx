@@ -5,6 +5,7 @@ import { fetchStationboard } from '../api/client';
 import HomeButton from '../components/HomeButton';
 import Map from '../components/Map';
 import SearchFilter from '../components/SearchFilter';
+import Situations from '../components/Situations';
 import Trip from '../components/Trip';
 import { useAsync } from '../hooks/useAsync';
 import { fromSearchParams, toSearchParams } from '../lib/boardQuery';
@@ -46,6 +47,7 @@ const Trips = () => {
         </div>
       )}
       <SearchFilter key={key} params={params} loading={board.loading} onRefresh={reload} />
+      {data && <Situations situations={data.situations} />}
 
       {board.error ? (
         <div role="alert" className="mx-auto w-5/6 md:w-4/6 my-8 rounded-xl bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200 p-6 text-center">
