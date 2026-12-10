@@ -5,7 +5,7 @@ This is the web app; data comes from [my API](https://github.com/tomihbk/cff-dep
 
 - live stop search, departures or arrivals at any date and time
 - real-time delays, platform changes, cancellations and route changes
-- disruption notices and occupancy forecast (1st / 2nd class)
+- disruption notices
 - station map, light and dark theme, auto-refresh for live boards
 - shareable URLs: `/trips?stop=8507000&type=departure&limit=20`
 
