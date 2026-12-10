@@ -1,6 +1,5 @@
 import type { BoardType, StopEvent } from '../api/types';
 import { formatDay, formatDuration, formatTime, minutesBetween } from '../lib/time';
-import OccupancyBadge from './OccupancyBadge';
 import TransportIcon from './TransportIcon';
 
 /** opentransportdata.swiss cookbook: display delays from 3 min for rail, from 1 min for other modes */
@@ -67,7 +66,6 @@ const Trip = ({ event, type }: { event: StopEvent; type: BoardType }) => {
         >
           {event.cancelled ? 'Cancelled' : delayed ? `+${stop.delayMinutes} min` : 'On Time'}
           {event.deviation && !event.cancelled && <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">Route change</span>}
-          <OccupancyBadge occupancy={stop.occupancy} />
         </div>
       </div>
 
