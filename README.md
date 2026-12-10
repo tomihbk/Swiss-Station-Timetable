@@ -27,7 +27,7 @@ Optional `.env` (see `.env.example`):
 | Variable          | Default   |                                                               |
 | ----------------- | --------- | ------------------------------------------------------------- |
 | `VITE_API_URL`    | `/api/v1` | API base URL baked into the build                             |
-| `VITE_JAWG_TOKEN` | empty     | Jawg Maps token for nicer tiles (OpenStreetMap tiles otherwise) |
+| `VITE_JAWG_TOKEN` | built-in  | Jawg Maps access token for the station map                     |
 | `DEV_API_TARGET`  | `http://localhost:3010` | where the dev server proxies `/api`             |
 
 ## Deployment

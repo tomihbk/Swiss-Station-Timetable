@@ -7,19 +7,17 @@ import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 // Bundlers break Leaflet's default icon path detection; point it at the bundled assets.
 L.Icon.Default.mergeOptions({ iconUrl: markerIcon, iconRetinaUrl: markerIcon2x, shadowUrl: markerShadow });
 
-const JAWG_TOKEN = import.meta.env.VITE_JAWG_TOKEN as string | undefined;
+// Jawg Maps public (browser) token, the one the app always used. Restrict its allowed
+// domains in the Jawg Lab dashboard; override it per build with VITE_JAWG_TOKEN.
+const JAWG_TOKEN =
+  (import.meta.env.VITE_JAWG_TOKEN as string | undefined) || 'Xk3OXas5HH0aTyfgFcv5DGpny7rnhZDRN87fbWdAE61VCb6Ht5tqBAy4xrHkKECy';
 
 const tileLayer = () =>
-  JAWG_TOKEN
-    ? L.tileLayer(`https://tile.jawg.io/jawg-streets/{z}/{x}/{y}{r}.png?access-token=${JAWG_TOKEN}`, {
-        attribution:
-          '<a href="https://jawg.io" target="_blank">&copy; <b>Jawg</b>Maps</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 22,
-      })
-    : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 19,
-      });
+  L.tileLayer(`https://tile.jawg.io/jawg-streets/{z}/{x}/{y}{r}.png?access-token=${JAWG_TOKEN}`, {
+    attribution:
+      '<a href="https://jawg.io" target="_blank">&copy; <b>Jawg</b>Maps</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 22,
+  });
 
 interface MapProps {
   position: [number, number];
