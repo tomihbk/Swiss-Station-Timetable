@@ -74,7 +74,9 @@ const Map = ({ position, label, title, height = '30vh' }: MapProps) => {
         role="img"
         aria-label={t('board.mapOf', { name: label })}
       />
-      <div className="absolute z-[500] bottom-5 md:bottom-3 left-5 right-5 font-display text-3xl md:text-6xl font-bold text-black dark:text-white pointer-events-none drop-shadow-[0_1px_2px_rgba(255,255,255,0.8)] dark:drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+      {/* Darkens the lower half so the title reads on any tiles */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 z-[400] rounded-b-[2em] bg-linear-to-t from-black/75 via-black/30 to-transparent" />
+      <div className="absolute z-[500] bottom-5 md:bottom-3 left-5 right-5 font-display text-3xl md:text-6xl font-bold text-white pointer-events-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
         {title}
       </div>
     </div>
