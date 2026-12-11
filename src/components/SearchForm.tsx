@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import type { BoardType, Station } from '../api/types';
 import { useStationSearch } from '../hooks/useStationSearch';
 import { useI18n } from '../i18n';
-import { RESULT_OPTIONS, toSearchParams } from '../lib/boardQuery';
+import { DEFAULT_LIMIT, RESULT_OPTIONS, toSearchParams } from '../lib/boardQuery';
 import { swissNow } from '../lib/time';
 import SearchIcon from '../images/search.svg?react';
 import CalendarIcon from '../images/calendar.svg?react';
@@ -27,8 +27,8 @@ const SearchForm = () => {
   const [highlight, setHighlight] = useState(0);
   const [date, setDate] = useState(initial.date);
   const [time, setTime] = useState(initial.time);
-  const [type, setType] = useState<BoardType | ''>('');
-  const [limit, setLimit] = useState('');
+  const [type, setType] = useState<BoardType>('departure');
+  const [limit, setLimit] = useState(String(DEFAULT_LIMIT));
 
   const search = useStationSearch(station ? '' : text);
   const results = open ? (search.data ?? []) : [];
@@ -58,7 +58,7 @@ const SearchForm = () => {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const chosen = station ?? search.data?.[0];
-    if (!chosen || !type || !limit) return;
+    if (!chosen) return;
     const now = swissNow();
     const isNow = date === now.date && time === now.time;
     navigate(
@@ -135,9 +135,6 @@ const SearchForm = () => {
           </div>
           <div className="relative">
             <select required aria-label={t('field.direction')} className={fieldClass} value={type} onChange={(e) => setType(e.currentTarget.value as BoardType)}>
-              <option value="" disabled hidden>
-                {t('field.direction')}
-              </option>
               <option value="departure">{t('type.departure')}</option>
               <option value="arrival">{t('type.arrival')}</option>
             </select>
@@ -145,9 +142,6 @@ const SearchForm = () => {
           </div>
           <div className="relative">
             <select required aria-label={t('field.results')} className={fieldClass} value={limit} onChange={(e) => setLimit(e.currentTarget.value)}>
-              <option value="" disabled hidden>
-                {t('field.results')}
-              </option>
               {RESULT_OPTIONS.map((n) => (
                 <option key={n} value={n}>
                   {t('results.count', { n })}
