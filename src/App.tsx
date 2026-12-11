@@ -9,7 +9,7 @@ function App() {
   return (
     <I18nProvider>
       <BrowserRouter>
-        <div className="min-h-screen flex flex-col justify-center bg-gray-100 dark:bg-gray-800 transition duration-500">
+        <div className="min-h-screen flex flex-col bg-gray-100 dark:bg-gray-800 transition duration-500">
           <div className="absolute z-[999] right-0 top-0 m-3 flex items-center gap-2">
             <LanguageSwitcher />
             <ToggleTheme />
