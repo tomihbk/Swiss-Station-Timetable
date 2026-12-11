@@ -1,0 +1,19 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderApp } from '../test/render';
+import RefreshBar from './RefreshBar';
+
+describe('<RefreshBar>', () => {
+  it('shows how old the board is and refreshes on demand', async () => {
+    const onRefresh = vi.fn();
+    renderApp(<RefreshBar updatedAt={Date.now() - 3 * 60_000} loading={false} onRefresh={onRefresh} />);
+    expect(screen.getByText(/Updated 3 minutes ago/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(onRefresh).toHaveBeenCalledOnce();
+  });
+
+  it('is disabled while loading', () => {
+    renderApp(<RefreshBar updatedAt={Date.now()} loading onRefresh={() => {}} />, { lang: 'de' });
+    expect(screen.getByRole('button', { name: 'Aktualisieren' })).toBeDisabled();
+  });
+});

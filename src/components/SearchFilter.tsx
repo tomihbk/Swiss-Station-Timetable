@@ -7,7 +7,7 @@ import { swissNow } from '../lib/time';
 import ClockIcon from '../images/clock.svg?react';
 import DirectionIcon from '../images/direction.svg?react';
 import DocumentIcon from '../images/document.svg?react';
-import RefreshIcon from '../images/refresh.svg?react';
+import SearchIcon from '../images/search.svg?react';
 
 const fieldClass =
   'appearance-none bg-white dark:bg-gray-600 px-6 pr-16 rounded-lg text-sm border-2 border-transparent focus:border-blue-500 dark:focus:border-gray-200 outline-none w-full h-14 transition duration-300 cursor-pointer';
@@ -15,11 +15,11 @@ const iconClass = 'absolute right-0 top-0 text-gray-500 dark:text-gray-300 w-5 m
 
 interface SearchFilterProps {
   params: BoardParams;
-  loading: boolean;
+  /** Called instead of navigating when nothing changed */
   onRefresh: () => void;
 }
 
-const SearchFilter = ({ params, loading, onRefresh }: SearchFilterProps) => {
+const SearchFilter = ({ params, onRefresh }: SearchFilterProps) => {
   const navigate = useNavigate();
   const { t } = useI18n();
   const [time, setTime] = useState(params.time?.slice(11, 16) ?? swissNow().time);
@@ -65,10 +65,11 @@ const SearchFilter = ({ params, loading, onRefresh }: SearchFilterProps) => {
           <div className="relative flex items-center justify-center">
             <button
               type="submit"
-              aria-label={t('board.refresh')}
+              aria-label={t('apply')}
+              title={t('apply')}
               className="bg-green-600 dark:bg-green-700 p-3 rounded-full text-gray-100 hover:bg-green-500 cursor-pointer transition duration-300"
             >
-              <RefreshIcon className={`w-7 ${loading ? 'animate-spin' : ''}`} />
+              <SearchIcon className="w-7 fill-current" />
             </button>
           </div>
         </div>

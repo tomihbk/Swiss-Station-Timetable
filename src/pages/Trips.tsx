@@ -4,14 +4,13 @@ import RefreshIcon from '../images/refresh.svg?react';
 import { fetchStationboard } from '../api/client';
 import HomeButton from '../components/HomeButton';
 import Map from '../components/Map';
+import RefreshBar from '../components/RefreshBar';
 import SearchFilter from '../components/SearchFilter';
 import Situations from '../components/Situations';
 import Trip from '../components/Trip';
 import { useAsync } from '../hooks/useAsync';
 import { useI18n } from '../i18n';
 import { fromSearchParams, toSearchParams } from '../lib/boardQuery';
-
-const AUTO_REFRESH_MS = 60_000;
 
 const Trips = () => {
   const [searchParams] = useSearchParams();
@@ -21,13 +20,8 @@ const Trips = () => {
 
   const board = useAsync((signal) => fetchStationboard(params!, lang, signal), key);
 
-  // Live boards (no fixed time) refresh every minute while the tab is visible
+  // No automatic refresh: it would spend API quota on boards nobody looks at. Users press refresh.
   const { reload } = board;
-  useEffect(() => {
-    if (!params || params.time) return;
-    const id = setInterval(() => document.visibilityState === 'visible' && reload(), AUTO_REFRESH_MS);
-    return () => clearInterval(id);
-  }, [key, params?.time, reload]); // params is derived from key
 
   useEffect(() => window.scrollTo(0, 0), [key]);
 
@@ -49,7 +43,8 @@ const Trips = () => {
           <span className="font-display text-4xl md:text-6xl font-bold">{title}</span>
         </div>
       )}
-      <SearchFilter key={key} params={params} loading={board.loading} onRefresh={reload} />
+      <SearchFilter key={key} params={params} onRefresh={reload} />
+      {data && <RefreshBar updatedAt={board.updatedAt} loading={board.loading} onRefresh={reload} />}
       {data && <Situations situations={data.situations} />}
 
       {board.error ? (
