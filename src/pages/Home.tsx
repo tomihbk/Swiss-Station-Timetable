@@ -1,3 +1,4 @@
+import NearbyStops from '../components/NearbyStops';
 import SearchForm from '../components/SearchForm';
 import SuggestedStationsList from '../components/SuggestedStationsList';
 import { useI18n } from '../i18n';
@@ -15,6 +16,9 @@ const Home = () => {
       </p>
       <div className="mt-15 relative z-20">
         <SearchForm />
+      </div>
+      <div className="relative z-10">
+        <NearbyStops />
       </div>
       <div className="mt-10 relative z-10">
         <SuggestedStationsList />

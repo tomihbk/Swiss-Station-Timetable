@@ -17,6 +17,8 @@ export function toSearchParams(p: BoardParams): URLSearchParams {
   return qs;
 }
 
+export const boardUrl = (p: BoardParams): string => `/trips?${toSearchParams(p)}`;
+
 export function fromSearchParams(qs: URLSearchParams): BoardParams | null {
   const stop = qs.get('stop');
   if (!stop) return null;
