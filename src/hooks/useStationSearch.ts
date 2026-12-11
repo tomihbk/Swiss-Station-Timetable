@@ -11,5 +11,5 @@ export function useStationSearch(query: string, delayMs = 250) {
     return () => clearTimeout(t);
   }, [query, delayMs]);
 
-  return useAsync((signal) => searchStations(debounced, signal), debounced.length >= 2 ? debounced : null);
+  return useAsync((signal) => searchStations(debounced, 'en', signal), debounced.length >= 2 ? debounced : null);
 }

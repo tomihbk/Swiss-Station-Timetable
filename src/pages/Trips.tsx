@@ -17,7 +17,7 @@ const Trips = () => {
   const params = fromSearchParams(searchParams);
   const key = params ? toSearchParams({ ...params, name: undefined }).toString() : null;
 
-  const board = useAsync((signal) => fetchStationboard(params!, signal), key);
+  const board = useAsync((signal) => fetchStationboard(params!, 'en', signal), key);
 
   // Live boards (no fixed time) refresh every minute while the tab is visible
   const { reload } = board;
