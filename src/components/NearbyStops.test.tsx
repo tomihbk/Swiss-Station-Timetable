@@ -1,7 +1,17 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../test/render';
-import NearbyStops from './NearbyStops';
+import NearbyStops, { LocateButton, useNearbyStops } from './NearbyStops';
+
+const Harness = () => {
+  const nearby = useNearbyStops();
+  return (
+    <>
+      <LocateButton nearby={nearby} />
+      <NearbyStops nearby={nearby} />
+    </>
+  );
+};
 
 const position = { coords: { latitude: 46.9488, longitude: 7.4391 } } as GeolocationPosition;
 
@@ -22,7 +32,7 @@ describe('<NearbyStops>', () => {
       { id: 'ch:1:sloid:76646', name: 'Bern, Bahnhof', coordinates: { latitude: 0, longitude: 0 }, modes: ['tram', 'bus'], distance: 1234 },
     ];
     fetchMock.mockResolvedValue(new Response(JSON.stringify(stops), { status: 200 }));
-    renderApp(<NearbyStops />);
+    renderApp(<Harness />);
     await userEvent.click(screen.getByRole('button', { name: 'Use my location' }));
 
     const link = await screen.findByRole('link', { name: /Bern, Bahnhof/ });
@@ -33,7 +43,7 @@ describe('<NearbyStops>', () => {
 
   it('explains a denied permission', async () => {
     getCurrentPosition.mockImplementation((_: PositionCallback, fail: PositionErrorCallback) => fail({ code: 1 } as GeolocationPositionError));
-    renderApp(<NearbyStops />);
+    renderApp(<Harness />);
     await userEvent.click(screen.getByRole('button', { name: 'Use my location' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Location access was denied');
     expect(fetchMock).not.toHaveBeenCalled();
@@ -42,7 +52,7 @@ describe('<NearbyStops>', () => {
   it('explains positions outside Switzerland', async () => {
     getCurrentPosition.mockImplementation((ok: PositionCallback) => ok(position));
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ message: ['lat must not be greater than 48'] }), { status: 400 }));
-    renderApp(<NearbyStops />);
+    renderApp(<Harness />);
     await userEvent.click(screen.getByRole('button', { name: 'Use my location' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('only work in Switzerland');
   });

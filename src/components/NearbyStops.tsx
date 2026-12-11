@@ -31,9 +31,9 @@ const PinIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-/** "Use my location": lists the closest stops, each opening its departure board. */
-const NearbyStops = () => {
-  const { lang, t } = useI18n();
+/** Locating the device and loading the stops around it; shared by the button and the list. */
+export function useNearbyStops() {
+  const { lang } = useI18n();
   const [state, setState] = useState<State>({ status: 'idle' });
   const busy = state.status === 'locating' || state.status === 'loading';
 
@@ -57,26 +57,46 @@ const NearbyStops = () => {
     }
   };
 
+  return { state, busy, find };
+}
+
+type Nearby = ReturnType<typeof useNearbyStops>;
+
+/** Round pin button, made to sit inside the search field. */
+export const LocateButton = ({ nearby }: { nearby: Nearby }) => {
+  const { t } = useI18n();
   return (
-    <section className="mx-auto w-10/12 md:w-9/12 lg:w-6/12 font-secondary text-gray-800 dark:text-gray-100">
-      <button
-        type="button"
-        onClick={find}
-        disabled={busy}
-        className="mx-auto flex items-center gap-2 rounded-full bg-white dark:bg-gray-700 px-5 py-3 font-semibold text-red-700 dark:text-red-300 shadow-md ring-1 ring-red-100 dark:ring-red-900/60 hover:bg-red-50 dark:hover:bg-gray-600 disabled:opacity-70 cursor-pointer transition duration-300"
-      >
-        <PinIcon className={`w-5 ${busy ? 'animate-pulse' : ''}`} />
-        {state.status === 'locating' ? t('nearby.locating') : t('nearby.button')}
-      </button>
+    <button
+      type="button"
+      onClick={nearby.find}
+      disabled={nearby.busy}
+      aria-label={t('nearby.button')}
+      title={t('nearby.button')}
+      className="flex size-12 items-center justify-center rounded-full text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-gray-500 disabled:opacity-70 cursor-pointer transition duration-200"
+    >
+      <PinIcon className={`w-6 ${nearby.busy ? 'animate-pulse' : ''}`} />
+    </button>
+  );
+};
+
+/** What the location button found: the closest stops, each opening its departure board. */
+const NearbyStops = ({ nearby }: { nearby: Nearby }) => {
+  const { lang, t } = useI18n();
+  const { state } = nearby;
+  if (state.status === 'idle') return null;
+
+  return (
+    <section className="mx-auto mb-4 w-10/12 md:w-9/12 lg:w-6/12 font-secondary text-gray-800 dark:text-gray-100" aria-live="polite">
+      {state.status === 'locating' && <p className="text-center text-sm text-gray-600 dark:text-gray-300">{t('nearby.locating')}</p>}
 
       {state.status === 'error' && (
-        <p role="alert" className="mt-4 text-center text-sm text-red-700 dark:text-red-300">
+        <p role="alert" className="text-center text-sm text-red-700 dark:text-red-300">
           {t(state.message)}
         </p>
       )}
 
       {state.status === 'loading' && (
-        <div className="mt-4 space-y-2" aria-hidden>
+        <div className="space-y-2" aria-hidden>
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="h-14 rounded-xl bg-white/70 dark:bg-gray-700/60 animate-pulse" />
           ))}
@@ -84,7 +104,7 @@ const NearbyStops = () => {
       )}
 
       {state.status === 'done' && (
-        <div className="mt-4">
+        <div>
           <h2 className="mb-2 px-1 font-display text-xl font-bold">{t('nearby.title')}</h2>
           {state.stops.length === 0 ? (
             <p className="text-sm text-gray-600 dark:text-gray-300">{t('nearby.none')}</p>

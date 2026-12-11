@@ -1,10 +1,11 @@
-import NearbyStops from '../components/NearbyStops';
+import NearbyStops, { LocateButton, useNearbyStops } from '../components/NearbyStops';
 import SearchForm from '../components/SearchForm';
 import SuggestedStationsList from '../components/SuggestedStationsList';
 import { useI18n } from '../i18n';
 
 const Home = () => {
   const { t } = useI18n();
+  const nearby = useNearbyStops();
   return (
     <main className="home-bg flex-1 w-full min-h-screen flex flex-col justify-center pt-20 pb-12 md:py-12">
       <title>{t('app.title')}</title>
@@ -15,10 +16,10 @@ const Home = () => {
         {t('home.subtitle')}
       </p>
       <div className="mt-15 relative z-20">
-        <SearchForm />
+        <SearchForm accessory={<LocateButton nearby={nearby} />} />
       </div>
       <div className="relative z-10">
-        <NearbyStops />
+        <NearbyStops nearby={nearby} />
       </div>
       <div className="mt-10 relative z-10">
         <SuggestedStationsList />

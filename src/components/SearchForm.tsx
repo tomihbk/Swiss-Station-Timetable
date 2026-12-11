@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { BoardType, Station } from '../api/types';
 import { useStationSearch } from '../hooks/useStationSearch';
@@ -15,7 +15,8 @@ const fieldClass =
   'appearance-none bg-white dark:bg-gray-600 px-6 pr-16 rounded-lg text-sm border-2 border-transparent focus:border-blue-500 dark:focus:border-gray-200 outline-none w-full h-20 transition duration-300 cursor-pointer';
 const iconClass = 'absolute right-0 top-0 text-gray-500 dark:text-gray-300 w-5 mt-7 mr-7 pointer-events-none';
 
-const SearchForm = () => {
+/** `accessory` sits inside the search field on the right, e.g. the "use my location" button. */
+const SearchForm = ({ accessory }: { accessory?: ReactNode }) => {
   const navigate = useNavigate();
   const { t } = useI18n();
   const listId = useId();
@@ -71,7 +72,7 @@ const SearchForm = () => {
       <div className="flex flex-col pt-2 mx-auto my-12 text-gray-800 dark:text-gray-50 drop-shadow-md w-10/12 md:w-9/12 lg:w-10/12 font-secondary">
         <div className="relative mb-6 mx-auto w-full lg:w-6/12">
           <input
-            className="bg-white dark:bg-gray-600 px-6 pr-16 rounded-lg text-base border-2 border-transparent focus:border-blue-500 dark:focus:border-gray-200 outline-none w-full h-20 transition duration-300"
+            className="bg-white dark:bg-gray-600 pl-14 pr-20 rounded-lg text-base border-2 border-transparent focus:border-blue-500 dark:focus:border-gray-200 outline-none w-full h-20 transition duration-300"
             type="search"
             aria-label={t('search.label')}
             role="combobox"
@@ -91,7 +92,10 @@ const SearchForm = () => {
             onBlur={() => setTimeout(() => setOpen(false), 150)}
             autoComplete="off"
           />
-          <SearchIcon className={`absolute right-0 top-0 mt-7 mr-7 w-5 text-gray-500 dark:text-gray-300 ${search.loading ? 'animate-pulse' : ''}`} />
+          <SearchIcon
+            className={`pointer-events-none absolute left-5 top-10 -translate-y-1/2 w-5 text-gray-500 dark:text-gray-300 ${search.loading ? 'animate-pulse' : ''}`}
+          />
+          {accessory && <div className="absolute right-3 top-10 -translate-y-1/2">{accessory}</div>}
 
           {results.length > 0 && (
             <ul
