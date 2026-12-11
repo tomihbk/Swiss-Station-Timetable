@@ -1,5 +1,5 @@
 import type { StopEvent } from '../api/types';
-import { journeyProgress, minutesUntil } from './progress';
+import { approachProgress, minutesUntil, stopsProgress } from './progress';
 
 const event: StopEvent = {
   id: '1',
@@ -14,27 +14,40 @@ const event: StopEvent = {
 };
 const t = (hhmm: string) => Date.parse(`2026-12-11T${hhmm}:00Z`);
 
-describe('journeyProgress', () => {
-  it('runs from the origin departure to the terminus arrival', () => {
-    expect(journeyProgress(event, t('08:30'))).toBe(0);
-    expect(journeyProgress(event, t('09:30'))).toBe(0.25);
-    expect(journeyProgress(event, t('10:00'))).toBe(0.5);
-    expect(journeyProgress(event, t('11:30'))).toBe(1);
+describe('approachProgress', () => {
+  it('runs from the origin departure to this stop', () => {
+    expect(approachProgress(event, t('08:30'))).toBe(0);
+    expect(approachProgress(event, t('09:30'))).toBe(0.5);
+    expect(approachProgress(event, t('10:30'))).toBe(1);
   });
 
-  it('follows real-time estimates', () => {
-    const late = { ...event, destination: { ...event.destination!, time: { planned: '2026-12-11T11:00:00Z', estimated: '2026-12-11T13:00:00Z' } } };
-    expect(journeyProgress(late, t('11:00'))).toBe(0.5);
+  it('is unknown when the journey starts here', () => {
+    expect(approachProgress({ ...event, origin: { id: 'bern', name: 'Bern', time: {} } }, t('09:30'))).toBeUndefined();
+  });
+});
+
+describe('stopsProgress', () => {
+  it('reaches the middle marker when the vehicle reaches this stop', () => {
+    expect(stopsProgress(event, t('08:30'))).toEqual({ stops: 3, progress: 0 });
+    expect(stopsProgress(event, t('09:30'))).toEqual({ stops: 3, progress: 0.25 });
+    expect(stopsProgress(event, t('10:00'))).toEqual({ stops: 3, progress: 0.5 });
+    expect(stopsProgress(event, t('10:15'))).toEqual({ stops: 3, progress: 0.625 });
+    expect(stopsProgress(event, t('11:30'))).toEqual({ stops: 3, progress: 1 });
   });
 
-  it('uses this stop when the journey starts here', () => {
-    const fromHere = { ...event, origin: { id: 'bern', name: 'Bern', time: {} } };
-    expect(journeyProgress(fromHere, t('10:30'))).toBe(0.5);
+  it('has two markers, start and finish, when the trip starts here', () => {
+    // OJP may give the origin as the stop place while this call is a platform: same station
+    const fromHere = { ...event, origin: { id: 'ch:1:sloid:7000', name: 'Bern', time: {} } };
+    expect(stopsProgress(fromHere, t('10:30'))).toEqual({ stops: 2, progress: 0.5 });
   });
 
-  it('is unknown for cancelled trips or missing times', () => {
-    expect(journeyProgress({ ...event, cancelled: true }, t('10:00'))).toBeUndefined();
-    expect(journeyProgress({ ...event, destination: { name: 'Zürich HB', time: {} } }, t('10:00'))).toBeUndefined();
+  it('has two markers when this stop is the terminus', () => {
+    const toHere = { ...event, destination: { id: 'bern', name: 'Bern', time: {} } };
+    expect(stopsProgress(toHere, t('09:30'))).toEqual({ stops: 2, progress: 0.5 });
+  });
+
+  it('keeps the markers but no progress for cancelled trips', () => {
+    expect(stopsProgress({ ...event, cancelled: true }, t('10:00'))).toEqual({ stops: 3 });
   });
 });
 
