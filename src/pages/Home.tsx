@@ -5,7 +5,7 @@ import { useI18n } from '../i18n';
 const Home = () => {
   const { t } = useI18n();
   return (
-    <main>
+    <main className="home-bg flex-1 w-full min-h-screen pt-4 pb-12">
       <title>{t('app.title')}</title>
       <h1 className="text-red-700 dark:text-red-600 font-display font-black text-5xl md:text-6xl text-center mt-16 md:mt-8 px-4">
         {t('app.title')}

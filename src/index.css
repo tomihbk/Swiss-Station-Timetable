@@ -89,3 +89,18 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   top: 0;
   width: auto;
 }
+/* Home page: soft red-to-white wash (light), deep wine fading into charcoal (dark) */
+.home-bg {
+  background:
+    radial-gradient(90% 55% at 15% 0%, rgb(254 202 202 / 0.55) 0%, transparent 70%),
+    radial-gradient(70% 45% at 95% 10%, rgb(252 165 165 / 0.35) 0%, transparent 70%),
+    radial-gradient(80% 40% at 50% 100%, rgb(254 226 226 / 0.6) 0%, transparent 75%),
+    linear-gradient(180deg, #fff5f5 0%, #ffffff 45%, #fffafa 100%);
+}
+.dark .home-bg {
+  background:
+    radial-gradient(90% 55% at 15% 0%, rgb(127 29 29 / 0.45) 0%, transparent 70%),
+    radial-gradient(70% 45% at 95% 10%, rgb(153 27 27 / 0.28) 0%, transparent 70%),
+    radial-gradient(80% 40% at 50% 100%, rgb(69 10 10 / 0.5) 0%, transparent 75%),
+    linear-gradient(180deg, #1c1114 0%, #16161b 50%, #141318 100%);
+}
