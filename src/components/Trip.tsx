@@ -3,6 +3,7 @@ import type { BoardType, Situation, StopEvent } from '../api/types';
 import { useI18n, type Translate } from '../i18n';
 import { journeyProgress, minutesUntil } from '../lib/progress';
 import { formatDay, formatDuration, formatTime, minutesBetween } from '../lib/time';
+import CoachOrder from './CoachOrder';
 import ProgressLine from './ProgressLine';
 import TransportIcon from './TransportIcon';
 
@@ -20,6 +21,8 @@ interface TripProps {
   live?: boolean;
   /** Disruptions that concern this trip */
   situations?: Situation[];
+  /** Board station (SLOID); needed for the coach order */
+  stationId?: string;
 }
 
 const Status = ({ event, t }: { event: StopEvent; t: Translate }) => {
@@ -52,7 +55,7 @@ const Chevron = ({ open }: { open: boolean }) => (
   </svg>
 );
 
-const Trip = ({ event, type, now = Date.now(), live = false, situations = [] }: TripProps) => {
+const Trip = ({ event, type, now = Date.now(), live = false, situations = [], stationId }: TripProps) => {
   const isDeparture = type === 'departure';
   const { t } = useI18n();
   const detailsId = useId();
@@ -65,7 +68,8 @@ const Trip = ({ event, type, now = Date.now(), live = false, situations = [] }: 
   const other = isDeparture ? destination : origin;
   const minutes = live && !event.cancelled ? minutesUntil(event, now) : undefined;
   const hasDisruption = situations.length > 0;
-  const hasDetails = event.notices.length > 0 || hasDisruption;
+  const coachOrder = !!(event.coachOrder && stationId && !event.cancelled);
+  const hasDetails = event.notices.length > 0 || hasDisruption || coachOrder;
 
   const stopsRow = (className: string) => (
     <div className={`grid ${origin && showDestination ? 'grid-cols-3' : 'grid-cols-2'} gap-2 py-2 ${className}`}>
@@ -210,6 +214,11 @@ const Trip = ({ event, type, now = Date.now(), live = false, situations = [] }: 
               <span>{s.summary ?? t('board.disruption')}</span>
             </p>
           ))}
+          {coachOrder && (
+            <div className="md:mt-3">
+              <CoachOrder event={event} stationId={stationId!} />
+            </div>
+          )}
           {event.notices.length > 0 && (
             <ul className="flex flex-wrap gap-1.5 md:mt-3">
               {event.notices.map((n) => (

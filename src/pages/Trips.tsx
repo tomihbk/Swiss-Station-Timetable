@@ -73,6 +73,7 @@ const Trips = () => {
               type={data.type}
               now={now}
               live={!params.time}
+              stationId={data.station.id}
               situations={data.situations.filter((s) => event.situationIds.includes(s.id))}
             />
           ))}
