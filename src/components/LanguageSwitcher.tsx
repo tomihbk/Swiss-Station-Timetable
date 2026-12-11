@@ -14,10 +14,10 @@ const LanguageSwitcher = () => {
         aria-label={t('language')}
         value={lang}
         onChange={(e) => setLang(e.currentTarget.value as Language)}
-        className="absolute inset-0 cursor-pointer appearance-none opacity-0"
+        className="absolute inset-0 cursor-pointer appearance-none opacity-0 bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100"
       >
         {LANGUAGES.map((l) => (
-          <option key={l.code} value={l.code}>
+          <option key={l.code} value={l.code} className="bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100">
             {l.label}
           </option>
         ))}
