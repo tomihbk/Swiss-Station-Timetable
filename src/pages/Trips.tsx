@@ -67,7 +67,14 @@ const Trips = () => {
       ) : (
         <div className={`pb-10 transition-opacity ${board.loading ? 'opacity-60' : ''}`}>
           {data.events.map((event) => (
-            <Trip key={event.id} event={event} type={data.type} now={now} />
+            <Trip
+              key={event.id}
+              event={event}
+              type={data.type}
+              now={now}
+              live={!params.time}
+              situations={data.situations.filter((s) => event.situationIds.includes(s.id))}
+            />
           ))}
         </div>
       )}
