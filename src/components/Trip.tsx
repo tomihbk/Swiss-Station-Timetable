@@ -1,6 +1,8 @@
 import type { BoardType, StopEvent } from '../api/types';
 import { useI18n } from '../i18n';
 import { formatDay, formatDuration, formatTime, minutesBetween } from '../lib/time';
+import { journeyProgress } from '../lib/progress';
+import ProgressLine from './ProgressLine';
 import TransportIcon from './TransportIcon';
 
 /** opentransportdata.swiss cookbook: display delays from 3 min for rail, from 1 min for other modes */
@@ -8,7 +10,7 @@ export const isDelayed = (event: StopEvent): boolean => event.stop.delayMinutes 
 
 const ARROW = '⟶';
 
-const Trip = ({ event, type }: { event: StopEvent; type: BoardType }) => {
+const Trip = ({ event, type, now = Date.now() }: { event: StopEvent; type: BoardType; now?: number }) => {
   const isDeparture = type === 'departure';
   const { t } = useI18n();
   const { stop, origin, destination, line } = event;
@@ -19,7 +21,7 @@ const Trip = ({ event, type }: { event: StopEvent; type: BoardType }) => {
 
   return (
     <article
-      className={`bg-white p-3 pl-1 pt-4 md:pb-1 md:px-0 dark:bg-gray-700 mx-auto w-11/12 md:w-4/6 flex flex-col drop-shadow-md rounded-xl text-sm my-5 ${
+      className={`bg-white p-3 pl-1 pt-4 md:pb-1 md:px-0 dark:bg-gray-700 mx-auto w-11/12 md:w-4/6 flex flex-col drop-shadow-md rounded-xl overflow-hidden text-sm my-5 ${
         event.cancelled ? 'border-2 border-red-600 border-dotted' : ''
       }`}
     >
@@ -71,9 +73,10 @@ const Trip = ({ event, type }: { event: StopEvent; type: BoardType }) => {
         </div>
       </div>
 
-      <div
-        className={`hidden md:grid ${origin && showDestination ? 'grid-cols-3' : 'grid-cols-2'} border-t-2 border-gray-200 dark:border-gray-600 py-2`}
-      >
+      <div className="-ml-1 -mr-3 -mb-3 mt-3 md:m-0">
+        <ProgressLine progress={journeyProgress(event, now)} />
+      </div>
+      <div className={`hidden md:grid ${origin && showDestination ? 'grid-cols-3' : 'grid-cols-2'} py-2`}>
         {origin && (
           <div className="mx-auto flex flex-col justify-center items-center text-center">
             {origin.name}

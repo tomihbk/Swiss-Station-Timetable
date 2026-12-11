@@ -9,12 +9,14 @@ import SearchFilter from '../components/SearchFilter';
 import Situations from '../components/Situations';
 import Trip from '../components/Trip';
 import { useAsync } from '../hooks/useAsync';
+import { useNow } from '../hooks/useNow';
 import { useI18n } from '../i18n';
 import { fromSearchParams, toSearchParams } from '../lib/boardQuery';
 
 const Trips = () => {
   const [searchParams] = useSearchParams();
   const { lang, t } = useI18n();
+  const now = useNow(15_000);
   const params = fromSearchParams(searchParams);
   const key = params ? `${lang}|${toSearchParams({ ...params, name: undefined }).toString()}` : null;
 
@@ -65,7 +67,7 @@ const Trips = () => {
       ) : (
         <div className={`pb-10 transition-opacity ${board.loading ? 'opacity-60' : ''}`}>
           {data.events.map((event) => (
-            <Trip key={event.id} event={event} type={data.type} />
+            <Trip key={event.id} event={event} type={data.type} now={now} />
           ))}
         </div>
       )}
