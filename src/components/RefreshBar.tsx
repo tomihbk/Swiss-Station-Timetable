@@ -14,7 +14,7 @@ const RefreshBar = ({ updatedAt, loading, onRefresh }: RefreshBarProps) => {
   const { lang, t } = useI18n();
   const now = useNow(15_000);
   return (
-    <div className="sticky top-0 lg:static z-[400] mx-auto w-11/12 md:w-4/6 flex items-center justify-between gap-3 py-2 px-1 font-secondary bg-gray-100/90 dark:bg-gray-800/90 backdrop-blur-sm">
+    <div className="sticky top-0 lg:static z-[400] mx-auto w-11/12 md:w-4/6 flex items-center justify-between gap-3 py-2 pl-12 pr-1 md:px-1 font-secondary bg-gray-100/90 dark:bg-gray-800/90 backdrop-blur-sm">
       <p className="text-sm text-gray-600 dark:text-gray-300" aria-live="polite">
         {updatedAt && (
           <>
