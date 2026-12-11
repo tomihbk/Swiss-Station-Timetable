@@ -80,13 +80,7 @@ const en = {
   'coach.groups': 'Group reservation',
   'coach.to': 'to {destination}',
   'coach.hint': 'Sectors are shown in platform order. Scroll sideways for the whole train.',
-  'offer.wheelchair': 'Wheelchair spaces',
-  'offer.bike': 'Bikes',
-  'offer.bikeReservation': 'Bikes (reservation required)',
-  'offer.stroller': 'Pram area',
-  'offer.lowFloor': 'Low-floor access',
-  'offer.family': 'Family zone',
-  'offer.business': 'Business zone',
+  'coach.platformMoved': 'This train now stops at platform {actual}: the sectors shown are for platform {planned} and may differ.',
 };
 
 export type MessageKey = keyof typeof en;
@@ -166,13 +160,7 @@ const de: Messages = {
   'coach.groups': 'Gruppenreservation',
   'coach.to': 'nach {destination}',
   'coach.hint': 'Sektoren in der Reihenfolge am Perron. Seitlich scrollen für den ganzen Zug.',
-  'offer.wheelchair': 'Rollstuhlplätze',
-  'offer.bike': 'Velos',
-  'offer.bikeReservation': 'Velos (reservationspflichtig)',
-  'offer.stroller': 'Kinderwagenabteil',
-  'offer.lowFloor': 'Niederflureinstieg',
-  'offer.family': 'Familienzone',
-  'offer.business': 'Businesszone',
+  'coach.platformMoved': 'Der Zug hält neu auf Gleis {actual}: Die Sektoren gelten für Gleis {planned} und können abweichen.',
 };
 
 const fr: Messages = {
@@ -249,13 +237,7 @@ const fr: Messages = {
   'coach.groups': 'Réservation de groupe',
   'coach.to': 'vers {destination}',
   'coach.hint': 'Secteurs dans l’ordre du quai. Faites défiler pour voir tout le train.',
-  'offer.wheelchair': 'Places pour fauteuils roulants',
-  'offer.bike': 'Vélos',
-  'offer.bikeReservation': 'Vélos (réservation obligatoire)',
-  'offer.stroller': 'Espace poussettes',
-  'offer.lowFloor': 'Accès à plancher surbaissé',
-  'offer.family': 'Zone famille',
-  'offer.business': 'Zone business',
+  'coach.platformMoved': 'Ce train s’arrête désormais voie {actual} : les secteurs affichés sont ceux de la voie {planned} et peuvent différer.',
 };
 
 const it: Messages = {
@@ -332,13 +314,7 @@ const it: Messages = {
   'coach.groups': 'Prenotazione di gruppo',
   'coach.to': 'per {destination}',
   'coach.hint': 'Settori nell’ordine del marciapiede. Scorri di lato per vedere tutto il treno.',
-  'offer.wheelchair': 'Posti per sedie a rotelle',
-  'offer.bike': 'Biciclette',
-  'offer.bikeReservation': 'Biciclette (prenotazione obbligatoria)',
-  'offer.stroller': 'Spazio passeggini',
-  'offer.lowFloor': 'Accesso a pianale ribassato',
-  'offer.family': 'Zona famiglie',
-  'offer.business': 'Zona business',
+  'coach.platformMoved': 'Il treno ferma ora al binario {actual}: i settori indicati sono quelli del binario {planned} e possono differire.',
 };
 
 export const MESSAGES: Record<Language, Messages> = { en, de, fr, it };

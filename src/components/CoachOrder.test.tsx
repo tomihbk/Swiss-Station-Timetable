@@ -48,11 +48,25 @@ describe('<CoachOrder>', () => {
     const url = new URL(fetchMock.mock.calls[0][0] as string, 'http://x');
     expect(Object.fromEntries(url.searchParams)).toEqual({ operator: '11', train: '829', date: '2026-12-11', stop: 'ch:1:sloid:7000' });
 
-    expect(screen.getByText('Coach 1, 1st class, Wheelchair spaces, Business zone, A/B')).toBeInTheDocument();
+    expect(screen.getByText('Coach 1, 1st class, A/B')).toBeInTheDocument();
     expect(screen.getByText('Coach 4, Restaurant, 2nd class, B')).toBeInTheDocument();
-    expect(screen.getByText(/Coach 9, 2nd class, Bikes, Closed/)).toBeInTheDocument();
+    expect(screen.getByText(/Coach 9, 2nd class, Closed/)).toBeInTheDocument();
     for (const s of ['A', 'B', 'C']) expect(screen.getByText(s)).toBeInTheDocument();
-    expect(screen.getByText('Bikes')).toBeInTheDocument(); // legend
+    expect(screen.queryByText(/Bikes|Wheelchair/)).not.toBeInTheDocument();
+  });
+
+  it('shows the board platform and warns when the train moved away from the planned track', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(formation), { status: 200 }));
+    renderApp(<CoachOrder event={event} stationId="ch:1:sloid:7000" platform="5" />);
+    expect(await screen.findByText('Platform 5')).toBeInTheDocument();
+    expect(screen.getByText(/now stops at platform 5: the sectors shown are for platform 2/)).toBeInTheDocument();
+  });
+
+  it('treats 2 and 2AB as the same platform', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(formation), { status: 200 }));
+    renderApp(<CoachOrder event={event} stationId="ch:1:sloid:7000" platform="2AB" />);
+    expect(await screen.findByText('Platform 2AB')).toBeInTheDocument();
+    expect(screen.queryByText(/now stops at platform/)).not.toBeInTheDocument();
   });
 
   it('says so when the train has no coach order', async () => {
