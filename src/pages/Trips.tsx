@@ -43,7 +43,7 @@ const Trips = () => {
       <title>{`${title} – ${t('app.title')}`}</title>
       <HomeButton />
       {data?.station.coordinates ? (
-        <Map stationName={title} position={[data.station.coordinates.latitude, data.station.coordinates.longitude]} />
+        <Map title={title} label={stationName} position={[data.station.coordinates.latitude, data.station.coordinates.longitude]} />
       ) : (
         <div className="h-[30vh] rounded-b-[2em] bg-gray-200 dark:bg-gray-700 flex items-end p-5">
           <span className="font-display text-4xl md:text-6xl font-bold">{title}</span>
