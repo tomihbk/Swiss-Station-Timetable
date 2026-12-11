@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { renderApp as render } from '../test/render';
 import type { StopEvent } from '../api/types';
 import Trip from './Trip';
 
@@ -32,7 +33,7 @@ describe('<Trip>', () => {
   it('treats small rail delays as on time', () => {
     render(<Trip event={{ ...base, stop: { ...base.stop, delayMinutes: 2 } }} type="arrival" />);
     expect(screen.getByRole('heading')).toHaveTextContent('Genève ⟶ Bern');
-    expect(screen.getByText('On Time')).toBeInTheDocument();
+    expect(screen.getByText('On time')).toBeInTheDocument();
   });
 
   it('shows cancellations', () => {

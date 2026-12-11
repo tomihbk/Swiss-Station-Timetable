@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import type { BoardType } from '../api/types';
 import { RESULT_OPTIONS, toSearchParams, type BoardParams } from '../lib/boardQuery';
+import { useI18n } from '../i18n';
 import { swissNow } from '../lib/time';
 import ClockIcon from '../images/clock.svg?react';
 import DirectionIcon from '../images/direction.svg?react';
@@ -20,6 +21,7 @@ interface SearchFilterProps {
 
 const SearchFilter = ({ params, loading, onRefresh }: SearchFilterProps) => {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const [time, setTime] = useState(params.time?.slice(11, 16) ?? swissNow().time);
   const [type, setType] = useState<BoardType>(params.type);
   const [limit, setLimit] = useState(params.limit);
@@ -40,21 +42,21 @@ const SearchFilter = ({ params, loading, onRefresh }: SearchFilterProps) => {
       <div className="pt-2 mx-auto my-6 text-gray-800 dark:text-gray-50 drop-shadow-md w-10/12 font-secondary">
         <div className="flex flex-row flex-wrap justify-center gap-3 relative mb-6 mx-auto w-full lg:w-8/12">
           <div className="relative min-w-[250px]">
-            <input type="time" aria-label="time" value={time} className={fieldClass} onChange={(e) => setTime(e.currentTarget.value)} />
+            <input type="time" aria-label={t('field.time')} value={time} className={fieldClass} onChange={(e) => setTime(e.currentTarget.value)} />
             <ClockIcon className={`${iconClass} stroke-current`} />
           </div>
           <div className="relative min-w-[250px]">
-            <select aria-label="direction" className={fieldClass} value={type} onChange={(e) => setType(e.currentTarget.value as BoardType)}>
-              <option value="departure">Departure</option>
-              <option value="arrival">Arrival</option>
+            <select aria-label={t('field.direction')} className={fieldClass} value={type} onChange={(e) => setType(e.currentTarget.value as BoardType)}>
+              <option value="departure">{t('type.departure')}</option>
+              <option value="arrival">{t('type.arrival')}</option>
             </select>
             <DirectionIcon className={`${iconClass} fill-current`} />
           </div>
           <div className="relative min-w-[250px]">
-            <select aria-label="result quantity" className={fieldClass} value={limit} onChange={(e) => setLimit(Number(e.currentTarget.value))}>
+            <select aria-label={t('field.results')} className={fieldClass} value={limit} onChange={(e) => setLimit(Number(e.currentTarget.value))}>
               {RESULT_OPTIONS.map((n) => (
                 <option key={n} value={n}>
-                  {n} results
+                  {t('results.count', { n })}
                 </option>
               ))}
             </select>
@@ -63,7 +65,7 @@ const SearchFilter = ({ params, loading, onRefresh }: SearchFilterProps) => {
           <div className="relative flex items-center justify-center">
             <button
               type="submit"
-              aria-label="Refresh"
+              aria-label={t('board.refresh')}
               className="bg-green-600 dark:bg-green-700 p-3 rounded-full text-gray-100 hover:bg-green-500 cursor-pointer transition duration-300"
             >
               <RefreshIcon className={`w-7 ${loading ? 'animate-spin' : ''}`} />

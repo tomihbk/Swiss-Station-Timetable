@@ -1,4 +1,5 @@
 import type { BoardType, StopEvent } from '../api/types';
+import { useI18n } from '../i18n';
 import { formatDay, formatDuration, formatTime, minutesBetween } from '../lib/time';
 import TransportIcon from './TransportIcon';
 
@@ -9,6 +10,7 @@ const ARROW = '⟶';
 
 const Trip = ({ event, type }: { event: StopEvent; type: BoardType }) => {
   const isDeparture = type === 'departure';
+  const { t } = useI18n();
   const { stop, origin, destination, line } = event;
   const platform = stop.platform.estimated ?? stop.platform.planned;
   const duration = formatDuration(minutesBetween(origin?.time.planned, destination?.time.planned));
@@ -34,28 +36,28 @@ const Trip = ({ event, type }: { event: StopEvent; type: BoardType }) => {
         <div className="col-span-3 md:col-span-4 flex flex-col">
           <div className="flex flex-row flex-wrap justify-center content-center sm:text-center py-3 h-full bg-gray-100 dark:bg-gray-600 rounded-xl">
             <div className="min-w-1/2">
-              {isDeparture ? 'Departure' : 'Arrival'} : <span className="font-semibold">{formatTime(stop.time.planned)}</span>
+              {isDeparture ? t('type.departure') : t('type.arrival')} : <span className="font-semibold">{formatTime(stop.time.planned)}</span>
             </div>
             <div className="min-w-1/2">
               {platform || line.mode === 'rail' ? (
                 <>
-                  Platform :{' '}
+                  {t('trip.platform')} :{' '}
                   <span className={`font-semibold ${stop.platform.changed ? 'text-red-500' : ''}`}>
                     {platform ?? 'NA'}
-                    {stop.platform.changed && ' | Platform change'}
+                    {stop.platform.changed && ` | ${t('trip.platformChange')}`}
                   </span>
                 </>
               ) : (
                 <>
-                  Duration : <span className="font-semibold">{duration ?? '–'}</span>
+                  {t('trip.duration')} : <span className="font-semibold">{duration ?? '–'}</span>
                 </>
               )}
             </div>
             <div className="min-w-1/2">
-              Date : <span className="font-semibold">{formatDay(event.operatingDay)}</span>
+              {t('trip.date')} : <span className="font-semibold">{formatDay(event.operatingDay)}</span>
             </div>
             <div className="min-w-1/2">
-              Line N° : <span className="font-semibold">{line.name}</span>
+              {t('trip.line')} : <span className="font-semibold">{line.name}</span>
             </div>
           </div>
         </div>
@@ -64,8 +66,8 @@ const Trip = ({ event, type }: { event: StopEvent; type: BoardType }) => {
             event.cancelled || delayed ? 'text-red-500' : 'text-green-500'
           }`}
         >
-          {event.cancelled ? 'Cancelled' : delayed ? `+${stop.delayMinutes} min` : 'On Time'}
-          {event.deviation && !event.cancelled && <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">Route change</span>}
+          {event.cancelled ? t('trip.cancelled') : delayed ? `+${stop.delayMinutes} min` : t('trip.onTime')}
+          {event.deviation && !event.cancelled && <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">{t('trip.routeChange')}</span>}
         </div>
       </div>
 

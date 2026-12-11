@@ -1,15 +1,17 @@
 import SearchForm from '../components/SearchForm';
 import SuggestedStationsList from '../components/SuggestedStationsList';
+import { useI18n } from '../i18n';
 
 const Home = () => {
+  const { t } = useI18n();
   return (
     <main>
-      <title>Swiss Station Timetable</title>
+      <title>{t('app.title')}</title>
       <h1 className="text-red-700 dark:text-red-600 font-display font-black text-5xl md:text-6xl text-center mt-16 md:mt-8 px-4">
-        Swiss Station Timetable
+        {t('app.title')}
       </h1>
       <p className="text-gray-600 text-lg text-center mt-4 font-secondary dark:text-gray-300 mx-2">
-        Click on the suggested stations or use the search bar
+        {t('home.subtitle')}
       </p>
       <div className="mt-15 relative z-20">
         <SearchForm />

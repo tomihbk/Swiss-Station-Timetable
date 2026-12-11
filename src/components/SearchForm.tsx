@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router';
 import type { BoardType, Station } from '../api/types';
 import { useStationSearch } from '../hooks/useStationSearch';
+import { useI18n } from '../i18n';
 import { RESULT_OPTIONS, toSearchParams } from '../lib/boardQuery';
 import { swissNow } from '../lib/time';
 import SearchIcon from '../images/search.svg?react';
@@ -16,6 +17,7 @@ const iconClass = 'absolute right-0 top-0 text-gray-500 dark:text-gray-300 w-5 m
 
 const SearchForm = () => {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const listId = useId();
   const initial = swissNow();
 
@@ -71,14 +73,14 @@ const SearchForm = () => {
           <input
             className="bg-white dark:bg-gray-600 px-6 pr-16 rounded-lg text-base border-2 border-transparent focus:border-blue-500 dark:focus:border-gray-200 outline-none w-full h-20 transition duration-300"
             type="search"
-            aria-label="station name"
+            aria-label={t('search.label')}
             role="combobox"
             aria-expanded={results.length > 0}
             aria-controls={listId}
             aria-activedescendant={results.length ? `${listId}-${highlight}` : undefined}
             required
             value={text}
-            placeholder="Search for a station, e.g. Lausanne"
+            placeholder={t('search.placeholder')}
             onChange={(e) => {
               setText(e.currentTarget.value);
               setStation(undefined);
@@ -95,7 +97,7 @@ const SearchForm = () => {
             <ul
               id={listId}
               role="listbox"
-              aria-label="search results"
+              aria-label={t('search.results')}
               className="absolute top-full mt-2 z-30 w-full max-h-96 overflow-auto hide-scrollbar bg-white dark:bg-gray-600 rounded-xl p-2"
             >
               {results.map((s, i) => (
@@ -117,38 +119,38 @@ const SearchForm = () => {
             </ul>
           )}
           {open && !search.loading && text.trim().length >= 2 && search.data?.length === 0 && (
-            <p className="absolute top-full mt-2 w-full rounded-xl bg-white dark:bg-gray-600 p-4 text-center text-sm">No station found</p>
+            <p className="absolute top-full mt-2 w-full rounded-xl bg-white dark:bg-gray-600 p-4 text-center text-sm">{t('search.none')}</p>
           )}
-          {search.error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">Station search is unavailable: {search.error.message}</p>}
+          {search.error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{t('search.unavailable', { message: search.error.message })}</p>}
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-4 w-full mx-auto lg:w-6/12">
           <div className="relative">
-            <input type="date" aria-label="date" value={date} required className={fieldClass} onChange={(e) => setDate(e.currentTarget.value)} />
+            <input type="date" aria-label={t('field.date')} value={date} required className={fieldClass} onChange={(e) => setDate(e.currentTarget.value)} />
             <CalendarIcon className={`${iconClass} stroke-current`} />
           </div>
           <div className="relative">
-            <input type="time" aria-label="time" value={time} required className={fieldClass} onChange={(e) => setTime(e.currentTarget.value)} />
+            <input type="time" aria-label={t('field.time')} value={time} required className={fieldClass} onChange={(e) => setTime(e.currentTarget.value)} />
             <ClockIcon className={`${iconClass} stroke-current`} />
           </div>
           <div className="relative">
-            <select required aria-label="direction" className={fieldClass} value={type} onChange={(e) => setType(e.currentTarget.value as BoardType)}>
+            <select required aria-label={t('field.direction')} className={fieldClass} value={type} onChange={(e) => setType(e.currentTarget.value as BoardType)}>
               <option value="" disabled hidden>
-                Departure or Arrival
+                {t('field.direction')}
               </option>
-              <option value="departure">Departure</option>
-              <option value="arrival">Arrival</option>
+              <option value="departure">{t('type.departure')}</option>
+              <option value="arrival">{t('type.arrival')}</option>
             </select>
             <DirectionIcon className={`${iconClass} fill-current`} />
           </div>
           <div className="relative">
-            <select required aria-label="result quantity" className={fieldClass} value={limit} onChange={(e) => setLimit(e.currentTarget.value)}>
+            <select required aria-label={t('field.results')} className={fieldClass} value={limit} onChange={(e) => setLimit(e.currentTarget.value)}>
               <option value="" disabled hidden>
-                Number of results
+                {t('field.results')}
               </option>
               {RESULT_OPTIONS.map((n) => (
                 <option key={n} value={n}>
-                  {n} results
+                  {t('results.count', { n })}
                 </option>
               ))}
             </select>
@@ -159,7 +161,7 @@ const SearchForm = () => {
               type="submit"
               className="bg-green-600 dark:bg-green-700 px-6 rounded-lg text-gray-100 font-bold hover:bg-green-500 cursor-pointer w-full h-12 transition duration-300"
             >
-              Search
+              {t('search.submit')}
             </button>
           </div>
         </div>
