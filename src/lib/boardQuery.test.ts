@@ -14,7 +14,7 @@ describe('board query <-> URL', () => {
     expect(fromSearchParams(new URLSearchParams('stop=1&type=x&limit=999&time=garbage'))).toEqual({
       stop: '1',
       type: 'departure',
-      limit: 10,
+      limit: 20,
       name: undefined,
       time: undefined,
     });

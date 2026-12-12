@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import type { Situation } from '../api/types';
+import { useI18n } from '../i18n';
 
 /** Disruption / construction notices (SIRI-SX) relevant to the board. */
 const Situations = ({ situations }: { situations: Situation[] }) => {
   const [open, setOpen] = useState<string>();
+  const { t } = useI18n();
   if (!situations.length) return null;
 
   return (
-    <section aria-label="Service disruptions" className="mx-auto w-11/12 md:w-4/6 my-4 space-y-2 font-secondary">
+    <section aria-label={t('board.disruptions')} className="mx-auto w-11/12 md:w-4/6 my-4 space-y-2 font-secondary">
       {situations.map((s) => {
         const expanded = open === s.id;
         const details = [s.reason, ...(s.description ?? []), ...(s.consequence ?? []), s.duration, ...(s.recommendation ?? [])].filter(Boolean);
@@ -19,7 +21,7 @@ const Situations = ({ situations }: { situations: Situation[] }) => {
               onClick={() => setOpen(expanded ? undefined : s.id)}
               className="w-full text-left font-bold flex justify-between gap-4 cursor-pointer"
             >
-              <span>⚠ {s.summary ?? 'Service disruption'}</span>
+              <span>⚠ {s.summary ?? t('board.disruption')}</span>
               {details.length > 0 && <span aria-hidden>{expanded ? '−' : '+'}</span>}
             </button>
             {expanded && (

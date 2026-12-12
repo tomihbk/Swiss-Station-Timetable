@@ -4,6 +4,8 @@ export interface AsyncState<T> {
   data?: T;
   error?: Error;
   loading: boolean;
+  /** Date.now() of the last successful load */
+  updatedAt?: number;
   reload: () => void;
 }
 
@@ -12,7 +14,7 @@ export interface AsyncState<T> {
  * Pass key = null to skip.
  */
 export function useAsync<T>(fn: (signal: AbortSignal) => Promise<T>, key: string | null): AsyncState<T> {
-  const [state, setState] = useState<{ data?: T; error?: Error; loading: boolean }>({ loading: key !== null });
+  const [state, setState] = useState<{ data?: T; error?: Error; loading: boolean; updatedAt?: number }>({ loading: key !== null });
   const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
@@ -21,9 +23,9 @@ export function useAsync<T>(fn: (signal: AbortSignal) => Promise<T>, key: string
       return;
     }
     const ctrl = new AbortController();
-    setState((s) => ({ data: s.data, loading: true }));
+    setState((s) => ({ data: s.data, updatedAt: s.updatedAt, loading: true }));
     fn(ctrl.signal).then(
-      (data) => !ctrl.signal.aborted && setState({ data, loading: false }),
+      (data) => !ctrl.signal.aborted && setState({ data, loading: false, updatedAt: Date.now() }),
       (error: Error) => !ctrl.signal.aborted && setState({ error, loading: false }),
     );
     return () => ctrl.abort();
